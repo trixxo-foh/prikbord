@@ -920,7 +920,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   function newsTable(label) {
     var tbl = el('div', 'm-table'); tbl.setAttribute('role', 'table'); tbl.setAttribute('aria-label', label);
     var hr = el('div', 'm-row m-headrow n-row'); hr.setAttribute('role', 'row');
-    ['Wanneer', 'Wat', 'Wat doe je'].forEach(function (t) { var c = el('span', null, t); c.setAttribute('role', 'columnheader'); hr.appendChild(c); });
+    ['Wanneer', 'Wat', 'Meer info'].forEach(function (t) { var c = el('span', null, t); c.setAttribute('role', 'columnheader'); hr.appendChild(c); });
     tbl.appendChild(hr); return tbl;
   }
   var MAX_NIEUWS = 10;   // voorlopig 10 (Anniek, 28/11/2026); later terug naar 5
@@ -938,7 +938,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     who.appendChild(el('b', null, short(it.datum))); if (it.door) who.appendChild(el('span', null, 'door ' + it.door));
     var wat = el('div', 'n-wat'); wat.setAttribute('role', 'cell');
     wat.appendChild(el('b', null, it.titel)); if (it.kort) wat.appendChild(el('span', null, it.kort));
-    var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Wat doe je'));
+    var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Meer info'));
     var ul = el('ul'); (it.punten || []).forEach(function (p) { ul.appendChild(el('li', null, p)); }); doe.appendChild(ul);
     if (it.vraag) doe.appendChild(el('p', 'n-vraag', it.vraag));
     if (it.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(it.foto)) {
