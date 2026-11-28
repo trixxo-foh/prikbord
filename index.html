@@ -1015,7 +1015,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         todayItems.forEach(function (x) {
           var lk = links[x.s.datum]; if (!lk) return;
           var a = el('a', 'pf-btn'); a.href = lk; a.target = '_blank'; a.rel = 'noopener';
-          a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche van vandaag')); a.appendChild(el('span', 'ext', '↗'));
+          a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche ' + x.s.titel)); a.appendChild(el('span', 'ext', '↗'));
           var row = el('div', 'pf-row'); row.appendChild(a);
           /* zaalverslag doorsturen: Gmail opent een ingevulde mail aan Anniek en Kurt met de link naar de fiche */
           var aan = (data.zaalverslagAan || []).join(',');
