@@ -287,6 +287,8 @@ details[open] > summary { background:var(--hover); }
 @media (max-width:700px) { .hero-visitors { display:none; } }
 /* snelkoppelingen hebben op de gsm geen nut (Anniek, 28/11) */
 @media (max-width:700px) { #links { display:none; } }
+/* knoppen productiefiche en zaalverslag zijn voor de kassa-pc, niet voor de gsm (Anniek, 28/11) */
+@media (max-width:700px) { .pf-row { display:none; } }
 #seizoen .stat.visitors { background:color-mix(in srgb, var(--planning) 10%, #fff); }
 #seizoen .stat.visitors .num { font-size:22px; color:var(--planning); }
 .month-progress { background:#fff; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
