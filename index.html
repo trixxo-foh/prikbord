@@ -280,6 +280,11 @@ details[open] > summary { background:var(--hover); }
 #seizoen .bar .n { font-size:11px; }
 #seizoen .bar .m { font-size:10px; }
 
+.hero-visitors { display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto; column-gap:10px; align-items:center; padding:4px 14px; border-radius:14px; background:linear-gradient(160deg, color-mix(in srgb, var(--planning) 14%, #fff), #fff); border:1px solid color-mix(in srgb, var(--planning) 25%, #fff); }
+.hv-num { grid-row:1 / 3; font-family:var(--serif); font-size:26px; font-weight:700; line-height:1; color:var(--planning); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.hv-lbl { font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap; line-height:1.2; }
+.hv-sub { font-size:11.5px; color:var(--muted); white-space:nowrap; line-height:1.2; }
+@media (max-width:700px) { .hero-visitors { display:none; } }
 #seizoen .stat.visitors { background:color-mix(in srgb, var(--planning) 10%, #fff); }
 #seizoen .stat.visitors .num { font-size:22px; color:var(--planning); }
 .month-progress { background:#fff; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
@@ -337,6 +342,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         </section>
       </div>
     </div>
+    <div class="hero-visitors" id="hero-visitors" hidden></div>
   </div>
 
   <div class="top-grid">
@@ -773,15 +779,17 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     function stat(num, lbl, cls) { var b = el('div', 'stat' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'num', String(num))); b.appendChild(el('span', 'lbl', lbl)); st.appendChild(b); }
     stat(done.length, (done.length === 1 ? 'show' : 'shows') + ' achter de rug ✓');
     stat(todo.length, (todo.length === 1 ? 'show' : 'shows') + ' nog te gaan', 'hot');
-    /* bezoekers deze maand (enkel het maandtotaal van de verkochte tickets) */
+    /* bezoekers deze maand (enkel het maandtotaal van de verkochte tickets): rechtsboven in de kop */
     var mk = curY + '-' + (curM < 9 ? '0' : '') + (curM + 1);
     var mb = (sd.maandBezoekers || {})[mk];
     if (mb && mb.totaal) {
       var fmtN = function (n) { return Number(n).toLocaleString('nl-BE'); };
-      var vb = el('div', 'stat wide visitors');
-      vb.appendChild(el('span', 'num', '👥 ' + fmtN(mb.totaal)));
-      vb.appendChild(el('span', 'lbl', 'bezoekers in ' + MONTHS[curM] + (mb.gehad ? ' · al ' + fmtN(mb.gehad) + ' verwelkomd' : '')));
-      st.appendChild(vb);
+      var hv = document.getElementById('hero-visitors');
+      hv.appendChild(el('span', 'hv-num', fmtN(mb.totaal) + ' 🎉'));
+      hv.appendChild(el('span', 'hv-lbl', 'bezoekers in ' + MONTHS[curM]));
+      if (mb.gehad) hv.appendChild(el('span', 'hv-sub', 'al ' + fmtN(mb.gehad) + ' verwelkomd'));
+      hv.hidden = false;
+      var meldBtn = document.getElementById('meld'); meldBtn.parentNode.insertBefore(hv, meldBtn);   // in de menubalk, naast "Iets melden"
     }
     /* voortgangsbalk van de maand + vooruitblik op de volgende maand */
     var ch = document.getElementById('season-chart'); ch.className = 'month-progress';
