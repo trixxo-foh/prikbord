@@ -453,6 +453,17 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   "volgorde": ["Tickets & toegang", "Vestiaire", "Kassa & cash", "Klanten & klachten", "Toegankelijkheid", "Materiaal & gebouw", "Personeel & vrijwilligers", "Veiligheid & EHBO", "Artiest & productie", "Andere"],
   "items": [
     {
+      "id": "dag-van-de-vrijwilliger",
+      "soort": "wijziging",
+      "datum": "2026-12-05",
+      "onderwerp": "Personeel & vrijwilligers",
+      "titel": "Dag van de vrijwilliger 💚",
+      "kort": "Vandaag is het Dag van de vrijwilliger: de vrijwilligers die vandaag werken krijgen een klein bedankje van be•at.",
+      "nieuws": true,
+      "punten": [],
+      "door": "Anniek"
+    },
+    {
       "id": "nieuwe-shows-voorjaar-2027",
       "soort": "wijziging",
       "datum": "2026-11-28",
@@ -903,7 +914,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   }
   var nr = document.getElementById('new-rows');
   // laatste 5 nieuwsberichten; oudere onder "Vorige" (dichtgeklapt)
-  var news = items.filter(function (it) { return it.nieuws; })
+  // berichten met een datum in de toekomst verschijnen pas op die dag (pagina herlaadt elke 10 min)
+  var news = items.filter(function (it) { return it.nieuws && diff(it.datum) <= 0; })
     .sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
   function newsTable(label) {
     var tbl = el('div', 'm-table'); tbl.setAttribute('role', 'table'); tbl.setAttribute('aria-label', label);
