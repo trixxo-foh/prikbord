@@ -595,7 +595,9 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   var mf = {}; try { mf = JSON.parse(document.getElementById('meldingen-form').textContent); } catch (e) {}
   if (!data.meldFormulier && mf.formulier) data.meldFormulier = mf.formulier;
   data.meldingen = (data.meldingen || []).concat(mf.meldingen || []);
-  var now = new Date(); now.setHours(0, 0, 0, 0);
+  // de showdag loopt tot 02:00 (afsluiten na een avondshow); pas daarna springt het prikbord naar de volgende dag (Anniek, 29/11)
+  var DAG_GRENS_UUR = 2;
+  var now = new Date(Date.now() - DAG_GRENS_UUR * 3600000); now.setHours(0, 0, 0, 0);
   var MONTHS = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
   var MON = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
   var WEEK = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
@@ -630,7 +632,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   /* ---------- begroeting voor FOH + kassa (elke dag een andere, de hele dag dezelfde) ---------- */
   function greeting(s) {
     var h = new Date().getHours();
-    var groet = h < 12 ? 'Goeiemorgen' : h < 18 ? 'Goeiemiddag' : 'Goeienavond';
+    var groet = h < DAG_GRENS_UUR ? 'Goeienavond' : h < 12 ? 'Goeiemorgen' : h < 18 ? 'Goeiemiddag' : 'Goeienavond';
     var f = (s.foh || '').trim(), k = (s.kassa || '').trim(), t = s.titel;
     var duo = f && k ? f + ' en ' + k : (f || k);
     var lines = f && k ? [
