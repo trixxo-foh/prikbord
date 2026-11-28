@@ -664,7 +664,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     ['Wanneer', 'Wat', 'Wat doe je'].forEach(function (t) { var c = el('span', null, t); c.setAttribute('role', 'columnheader'); hr.appendChild(c); });
     tbl.appendChild(hr); return tbl;
   }
-  var recent = news.slice(0, 5), older = news.slice(5);
+  var MAX_NIEUWS = 10;   // voorlopig 10 (Anniek, 28/11/2026); later terug naar 5
+  var recent = news.slice(0, MAX_NIEUWS), older = news.slice(MAX_NIEUWS);
   var tblNew = newsTable('Nieuws'), tblOld = null;
   if (!news.length) nr.appendChild(el('p', 'news-empty', 'Geen nieuws.'));
   else nr.appendChild(tblNew);
@@ -687,7 +688,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       fa.appendChild(fi); doe.appendChild(fa);
     }
     r.appendChild(who); r.appendChild(wat); r.appendChild(doe);
-    (idx < 5 ? tblNew : tblOld).appendChild(r);
+    (idx < MAX_NIEUWS ? tblNew : tblOld).appendChild(r);
   });
 
   // Meldingen: door wie // probleem // oplossing, nieuwste eerst
