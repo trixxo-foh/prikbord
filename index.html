@@ -439,24 +439,19 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var f = (s.foh || '').trim(), k = (s.kassa || '').trim(), t = s.titel;
     var duo = f && k ? f + ' en ' + k : (f || k);
     var lines = f && k ? [
-      groet + ' ' + f + ' en ' + k + '! Vandaag staat ' + t + ' op het menu 🎭',
-      'Hé ' + f + ', hé ' + k + '! Klaar om de zaal vol glimlachen te krijgen?',
-      f + ' aan de deur, ' + k + ' achter de kassa: het dreamteam voor vandaag is compleet ✨',
-      'Lichten aan, deuren bijna open! Welkom ' + f + ' en ' + k + ' 🎟️',
-      'Daar zijn ze dan: ' + f + ' en ' + k + '. Showtime! 🌟',
-      'Goed volk vandaag: ' + f + ' en ' + k + '. Maak er een topavond van 💚',
-      f + ' en ' + k + ', jullie zijn de eerste glimlach die het publiek straks ziet 😊',
-      'Koffie klaar, ' + f + '? Wisselgeld geteld, ' + k + '? Dan kan het feest beginnen ☕',
-      groet + ', duo van de dag! ' + f + ' en ' + k + ', de zaal is van jullie 🎉',
-      'Het doek gaat straks op. ' + f + ' en ' + k + ', jullie zetten het decor voor de bezoekers 🎬',
-      f + ' + ' + k + ' = een vlotte avond. Succes, en geniet ervan! 🍀'
+      groet + ' ' + f + ' en ' + k + '. Fijne shift vandaag!',
+      'Welkom ' + f + ' en ' + k + '. Vandaag speelt ' + t + '.',
+      groet + ' ' + f + ' en ' + k + '. Veel succes vandaag.',
+      'Hallo ' + f + ' en ' + k + ', fijn dat jullie er zijn.',
+      groet + '. Vandaag van dienst: ' + f + ' (FOH) en ' + k + ' (kassa).',
+      'Fijne shift, ' + f + ' en ' + k + '!'
     ] : duo ? [
-      groet + ' ' + duo + '! Vandaag staat ' + t + ' op het menu 🎭',
-      'Welkom ' + duo + '! Klaar voor ' + t + '? 🎟️',
-      'Showtime, ' + duo + '! Maak er een topavond van 💚'
+      groet + ' ' + duo + '. Fijne shift vandaag!',
+      'Welkom ' + duo + '. Vandaag speelt ' + t + '.',
+      groet + ' ' + duo + '. Veel succes vandaag.'
     ] : [
-      groet + ', team! Vandaag staat ' + t + ' op het menu 🎭',
-      'Welkom allemaal! Klaar voor ' + t + '? 🎟️'
+      groet + '. Vandaag speelt ' + t + '.',
+      'Welkom. Fijne shift vandaag!'
     ];
     var seed = 0, key = s.datum + s.titel;
     for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
