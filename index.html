@@ -979,9 +979,11 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
 
   /* ---------- productiefiche van vandaag: link uit het lijstje "PF-links" (Google Sheet, gepubliceerd als CSV) ---------- */
   (function pfLinks() {
+    /* Productiefiche van vandaag (Anniek, 28/11/2026):
+       - staat er in het lijstje PF-links een Drive-link voor vandaag, dan opent de knop die link;
+       - anders zoekt de knop in Gmail (trixxotheater) de mail met de echte Excel van vandaag (bijlage met de datum in de naam). */
     var url = data.pfLijstCsv || '';
     var tm = window.__ticketMains || [];
-    if (!/^https:\/\/docs\.google\.com\//.test(url) || !tm.length || !window.fetch) return;
     var todayItems = tm.filter(function (x) { return diff(x.s.datum) === 0; });
     if (!todayItems.length) return;
     function parseCsv(txt) {
@@ -1003,38 +1005,48 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       if ((m = /^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/.exec(v))) { var y = !m[3] ? String(now.getFullYear()) : m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
       return '';
     }
+    function gmailSearch(s) {
+      var d = parse(s.datum), dd = ('0' + d.getDate()).slice(-2), mm = ('0' + (d.getMonth() + 1)).slice(-2);
+      var q = 'has:attachment {' + d.getFullYear() + '.' + mm + '.' + dd + ' "' + d.getDate() + '/' + (d.getMonth() + 1) + '" "' + dd + '-' + mm + '" "' + dd + '/' + mm + '"}';
+      return 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(q);
+    }
+    function render(links) {
+      todayItems.forEach(function (x) {
+        var lk = links[x.s.datum] || '';
+        var a = el('a', 'pf-btn'); a.href = lk || gmailSearch(x.s); a.target = '_blank'; a.rel = 'noopener';
+        a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche ' + x.s.titel)); a.appendChild(el('span', 'ext', '↗'));
+        a.title = lk ? 'Opent de productiefiche op Google Drive' : 'Zoekt in Gmail de mail met de productiefiche (Excel) van vandaag';
+        var row = el('div', 'pf-row'); row.appendChild(a);
+        /* zaalverslag doorsturen: Gmail opent een ingevulde mail aan Anniek en Kurt */
+        var aan = (data.zaalverslagAan || []).join(',');
+        if (aan) {
+          var d0 = parse(x.s.datum), dag = d0.getDate() + '/' + (d0.getMonth() + 1);
+          var su = 'Zaalverslag ' + x.s.titel + ' - ' + dag;
+          var body = 'Hallo Anniek en Kurt,\n\nHet zaalverslag van ' + x.s.titel + ' (' + long(d0) + ') staat ingevuld in de productiefiche:\n' +
+            (lk || '(plak hier de link naar de fiche: in Google Spreadsheets op Delen > Link kopiëren)') +
+            '\n\nOpmerkingen:\n\n\nGroetjes,\n' + (x.s.foh || '');
+          var g = el('a', 'pf-btn zv-btn');
+          g.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(aan) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
+          g.target = '_blank'; g.rel = 'noopener';
+          g.appendChild(el('span', null, '📨')); g.appendChild(el('span', null, 'Zaalverslag doorsturen')); g.appendChild(el('span', 'ext', '↗'));
+          g.title = 'Opent Gmail met een ingevulde mail aan Anniek en Kurt.';
+          row.appendChild(g);
+        }
+        x.main.appendChild(row);
+      });
+    }
+    if (!/^https:\/\/docs\.google\.com\//.test(url) || !window.fetch) { render({}); return; }
     fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (txt) {
-        if (!txt) return;
         var links = {};
-        parseCsv(txt).forEach(function (r) {
+        parseCsv(txt || '').forEach(function (r) {
           var iso = toIso(r[0]), lk = (r[1] || '').trim();
           if (iso && /^https:\/\/(drive|docs)\.google\.com\//.test(lk)) links[iso] = lk;
         });
-        todayItems.forEach(function (x) {
-          var lk = links[x.s.datum]; if (!lk) return;
-          var a = el('a', 'pf-btn'); a.href = lk; a.target = '_blank'; a.rel = 'noopener';
-          a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche ' + x.s.titel)); a.appendChild(el('span', 'ext', '↗'));
-          var row = el('div', 'pf-row'); row.appendChild(a);
-          /* zaalverslag doorsturen: Gmail opent een ingevulde mail aan Anniek en Kurt met de link naar de fiche */
-          var aan = (data.zaalverslagAan || []).join(',');
-          if (aan) {
-            var d0 = parse(x.s.datum), dag = d0.getDate() + '/' + (d0.getMonth() + 1);
-            var su = 'Zaalverslag ' + x.s.titel + ' - ' + dag;
-            var body = 'Hallo Anniek en Kurt,\n\nHet zaalverslag van ' + x.s.titel + ' (' + long(d0) + ') staat ingevuld in de productiefiche:\n' + lk +
-              '\n\nOpmerkingen:\n\n\nGroetjes,\n' + (x.s.foh || '');
-            var g = el('a', 'pf-btn zv-btn');
-            g.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(aan) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
-            g.target = '_blank'; g.rel = 'noopener';
-            g.appendChild(el('span', null, '📨')); g.appendChild(el('span', null, 'Zaalverslag doorsturen')); g.appendChild(el('span', 'ext', '↗'));
-            g.title = 'Opent Gmail met een ingevulde mail aan Anniek en Kurt. Enkel nog op Verzenden klikken.';
-            row.appendChild(g);
-          }
-          x.main.appendChild(row);
-        });
+        render(links);
       })
-      .catch(function () {});
+      .catch(function () { render({}); });
   })();
 
   /* ---------- vanzelf verversen: elke 10 minuten de nieuwste versie ophalen ---------- */
