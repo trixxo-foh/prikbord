@@ -1,0 +1,670 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>FOH-prikbord Trixxo Theater</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* Layout: zelfde warme stijl als Anniek's dashboard (linnen, zand, cacao, terracotta). Menubalk; hero met de show van vandaag of de volgende;
+   showkaart met wie van dienst is + komende shows; daaronder de weetjes per onderwerp als getinte kaarten. Bewust geen donkere modus. */
+:root {
+  color-scheme: light;
+  --bg:#f4ece0; --card:#fffbf5; --soft:#f3e9dc; --hover:#fbf4ea;
+  --text:#3a2d24; --muted:#87735f; --faint:#bba98f; --border:#eadcc8;
+  --ink:#4e3526; --accent:#b4572b;
+  --taak:#3a74b4; --vergadering:#6b3f7a; --show:#c8602d; --planning:#1b9a78;
+  --danger:#a83f22; --danger-bg:#f8e3d9; --warn:#a8650c; --warn-bg:#fbeccd; --ok:#3f7a3a; --ok-bg:#e6efd9;
+  --shadow:0 1px 2px rgba(78,53,38,.05), 0 8px 24px rgba(78,53,38,.07);
+  --r:20px;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:var(--sans); color:var(--text); font-size:15px; line-height:1.45;
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(214,150,96,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(233,213,183,.55), transparent 60%),
+    var(--bg);
+  background-attachment:fixed; }
+button, input { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid color-mix(in srgb, var(--vergadering) 45%, transparent); outline-offset:2px; }
+.pad { padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width:1280px; margin:0 auto; }
+
+/* menubalk */
+body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:rgba(255,255,255,.9); }
+.topbar { position:sticky; top:env(safe-area-inset-top, 0px); z-index:5; background:rgba(255,255,255,.85); backdrop-filter:saturate(1.4) blur(12px); border-bottom:1px solid var(--border); }
+.topbar .inner { min-height:64px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding-block:10px; }
+.brand { display:flex; align-items:center; gap:12px; margin-right:auto; }
+.brand-mark { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-size:18px; background:color-mix(in srgb, var(--show) 14%, #fff); }
+.brand-title { font-size:15px; font-weight:700; color:var(--ink); line-height:1.15; }
+.brand-sub { font-size:11.5px; font-weight:600; color:var(--muted); }
+.search-wrap { position:relative; flex:0 1 300px; }
+.search-ico { position:absolute; left:13px; top:50%; transform:translateY(-52%); color:var(--faint); pointer-events:none; }
+.search { width:100%; border:1px solid transparent; background:var(--soft); padding:9px 16px 9px 34px; border-radius:999px; outline:none; }
+.search:focus { background:#fff; border-color:var(--vergadering); box-shadow:0 0 0 3px color-mix(in srgb, var(--vergadering) 15%, transparent); }
+.btn { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--ink); background:var(--ink); color:#fff; padding:9px 18px; border-radius:999px; font-weight:600; text-decoration:none; cursor:pointer; white-space:nowrap; }
+.btn:hover { background:#3a2a1f; }
+.btn[aria-disabled="true"] { background:var(--card); color:var(--muted); border-color:var(--border); cursor:default; }
+
+main.inner { padding-block:26px 48px; display:flex; flex-direction:column; gap:18px; }
+
+/* hero */
+.hero { display:flex; align-items:flex-end; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; margin-bottom:6px; }
+.eyebrow { font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--show); }
+.hero h1 { margin:6px 0 0; font-family:var(--serif); font-size:34px; font-weight:700; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
+.hero-sub { margin:6px 0 0; color:var(--muted); font-size:15px; }
+.countdown { margin-top:12px; display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; background:var(--ink); color:#fff; border-radius:14px; padding:10px 16px; box-shadow:var(--shadow); }
+.countdown .cd-label { font-size:14px; opacity:.85; }
+.countdown .cd-time { font-family:var(--serif); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.countdown .cd-next { font-size:13px; opacity:.7; width:100%; }
+.sync-pill { display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); background:#fff; border:1px solid var(--border); padding:6px 12px; border-radius:999px; }
+.sync-pill::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--planning); box-shadow:0 0 0 3px color-mix(in srgb, var(--planning) 20%, transparent); }
+
+/* kaarten */
+.card { background:var(--card); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); min-width:0; }
+.card[class*="tint-"] { background:color-mix(in srgb, var(--tint) 9%, #fff); border:1px solid color-mix(in srgb, var(--tint) 16%, #fff); }
+.tint-show { --tint:var(--show); }
+.tint-new { --tint:#f2b705; }
+.card h2 { margin:0; font-size:17px; font-weight:650; display:flex; align-items:center; gap:10px; }
+.hico { width:30px; height:30px; border-radius:10px; display:grid; place-items:center; font-size:15px; background:#fff; flex:none; }
+.count { font-size:12px; font-weight:600; color:var(--muted); background:rgba(255,255,255,.8); padding:2px 9px; border-radius:999px; }
+.card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+
+/* showkaart */
+.top-grid { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:18px; }
+.facts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.fact { background:#fff; border-radius:12px; padding:8px 14px; display:flex; flex-direction:column; min-width:0; }
+.fact .l { font-size:11.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.fact .v { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+.team { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap:8px; }
+.member { background:#fff; border-radius:12px; padding:10px 14px; display:flex; flex-direction:column; gap:1px; min-width:0; }
+.member .l { font-size:12px; font-weight:600; color:var(--muted); }
+.member .v { font-weight:650; overflow-wrap:anywhere; }
+.member.missing .v { color:var(--danger); }
+.member.missing { background:var(--danger-bg); }
+.member.foh { box-shadow:0 0 0 2px color-mix(in srgb, var(--show) 45%, transparent) inset; }
+.noshow { background:#fff; border-radius:14px; padding:14px 16px; color:var(--muted); }
+
+.next { display:flex; flex-direction:column; background:#fff; border-radius:14px; overflow:hidden; }
+.nrow { display:grid; grid-template-columns:46px minmax(0, 1fr); gap:12px; align-items:center; padding:9px 12px 9px 9px; border-bottom:1px solid var(--border); }
+.nrow:last-child { border-bottom:0; }
+.nd { width:46px; height:46px; border-radius:10px; background:color-mix(in srgb, var(--show) 12%, #fff); color:var(--show); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; text-transform:uppercase; font-size:10px; font-weight:700; letter-spacing:.04em; }
+.nd b { font-size:17px; color:var(--ink); letter-spacing:0; }
+.nt { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ns { font-size:12.5px; color:var(--muted); }
+
+/* snelkoppelingen */
+.links { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.links .lbl { font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-right:4px; }
+.link { display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink); font-weight:600; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:8px 16px; box-shadow:var(--shadow); }
+.link:hover { background:#fff; border-color:color-mix(in srgb, var(--planning) 40%, #fff); }
+.link .ext { color:var(--faint); font-size:12px; }
+
+/* NIEUWS */
+.news-card { background:var(--card); border:2px solid var(--accent); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; }
+.news-head { background:var(--accent); color:#fff; padding:12px 22px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+.news-head h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:.12em; }
+.news-sub { font-size:13px; opacity:.9; }
+.news-list { display:flex; flex-direction:column; }
+.news-item { padding:14px 22px; display:flex; flex-direction:column; gap:8px; }
+.news-valid { font-size:13px; }
+.news-item + .news-item { border-top:1px solid var(--border); }
+.news-item h3 { margin:0; font-family:var(--serif); font-size:19px; font-weight:700; color:var(--ink); text-wrap:balance; }
+.news-meta { font-size:13px; color:var(--muted); }
+.news-valid { align-self:flex-start; background:var(--danger-bg); color:var(--danger); font-weight:650; border-radius:10px; padding:6px 12px; }
+.prose { display:flex; flex-direction:column; gap:7px; max-width:90ch; font-size:13.5px; line-height:1.5; }
+.prose h4 { margin:4px 0 -3px; font-size:13.5px; font-weight:700; color:var(--ink); }
+.prose .open { background:color-mix(in srgb, var(--vergadering) 8%, #fff); border-left:3px solid var(--vergadering); border-radius:8px; padding:10px 14px; }
+.readers { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; color:var(--muted); padding-top:4px; border-top:1px dashed var(--border); }
+.reader { border-radius:999px; padding:3px 10px; font-weight:600; font-size:12.5px; }
+.reader.done { background:var(--ok-bg); color:var(--ok); }
+.reader.todo { background:var(--soft); color:var(--ink); }
+.news-empty { padding:16px 22px; color:var(--muted); }
+.news-list { padding:14px; }
+.news-list .m-table { border:1px solid var(--border); }
+.news-list { gap:10px; }
+.n-prev > summary { cursor:pointer; font-weight:650; color:var(--muted); padding:6px 4px; list-style-position:inside; }
+.n-prev > summary:hover { color:var(--ink); }
+.n-prev[open] > summary { margin-bottom:8px; }
+.m-row.n-row { grid-template-columns:minmax(150px, 1fr) minmax(0, 1.6fr) minmax(0, 2.6fr); }
+@media (max-width:700px) { .m-row.n-row { grid-template-columns:minmax(0, 1fr); } }
+.n-wat b { display:block; font-weight:700; color:var(--ink); }
+.n-wat span { font-size:13.5px; color:var(--muted); }
+.n-doe { font-size:14px; }
+.n-doe ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:2px; }
+.n-doe .m-foto { width:min(100%, 200px); margin-top:6px; }
+.n-vraag { margin:6px 0 0; font-size:13px; color:var(--vergadering); font-weight:600; }
+.m-who .readers { border-top:0; padding-top:6px; gap:4px; }
+.m-who .reader { font-size:11.5px; padding:2px 8px; }
+
+/* Meldingen */
+#meldingen { background:color-mix(in srgb, var(--taak) 7%, #fff); border:1px solid color-mix(in srgb, var(--taak) 16%, #fff); }
+.m-table { background:#fff; border-radius:14px; overflow:hidden; }
+.m-row { display:grid; grid-template-columns:minmax(150px, 1fr) minmax(0, 2fr) minmax(0, 2fr); gap:16px; padding:12px 16px; border-bottom:1px solid var(--border); }
+.m-row:last-child { border-bottom:0; }
+.m-headrow { background:var(--soft); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding-block:9px; }
+.m-who b { display:block; font-weight:650; }
+.m-who span { font-size:12.5px; color:var(--muted); }
+.m-foto { display:block; margin-top:8px; width:min(100%, 340px); border-radius:10px; border:1px solid var(--border); }
+.m-sol.open { color:var(--warn); font-style:italic; }
+.m-lbl { display:none; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+@media (max-width:700px) {
+  .m-row { grid-template-columns:minmax(0, 1fr); gap:6px; }
+  .m-headrow { display:none; }
+  .m-lbl { display:block; }
+}
+
+/* legende */
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); align-items:center; }
+.legend span { display:inline-flex; align-items:center; gap:7px; }
+.dot { width:10px; height:10px; border-radius:50%; flex:none; display:inline-block; }
+.dot.ja { background:var(--ok); }
+.dot.melden { background:var(--warn); }
+.dot.bellen { background:var(--danger); }
+.dot.vraag { background:transparent; box-shadow:0 0 0 2px var(--vergadering) inset; }
+.badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+.badge.new { background:#f2b705; color:var(--ink); }
+.badge.alert { background:var(--accent); color:#fff; }
+
+/* weetjes */
+.sec-title { display:flex; align-items:baseline; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin-top:10px; }
+.sec-title h2 { margin:0; font-family:var(--serif); font-size:24px; font-weight:700; letter-spacing:-.01em; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:18px; align-items:start; }
+.rows { background:#fff; border-radius:14px; overflow:hidden; }
+details + details { border-top:1px solid color-mix(in srgb, var(--tint, var(--border)) 18%, #fff); }
+summary { list-style:none; cursor:pointer; padding:11px 14px; display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 11px; align-items:start; }
+summary::-webkit-details-marker { display:none; }
+summary:hover { background:var(--hover); }
+summary .dot { margin-top:6px; }
+.s-title { font-weight:650; }
+.s-short { grid-column:1 / 3; color:var(--muted); font-size:14px; }
+.s-tags { display:flex; gap:6px; align-items:center; }
+.chev { color:var(--faint); font-size:12px; transition:transform .15s; }
+details[open] .chev { transform:rotate(90deg); }
+details[open] > summary { background:var(--hover); }
+.body { padding:2px 14px 14px 14px; display:flex; flex-direction:column; gap:8px; background:var(--hover); font-size:14px; }
+.body ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px; }
+.body .valid { color:var(--accent); font-weight:600; }
+.body .q { color:var(--vergadering); font-weight:500; }
+.body .meta { font-size:12.5px; color:var(--muted); }
+.empty { color:var(--muted); background:rgba(255,255,255,.75); border-radius:14px; padding:14px 16px; }
+
+/* tinten per onderwerp (zelfde families als het dashboard) */
+.t0 { --tint:var(--show); } .t1 { --tint:var(--taak); } .t2 { --tint:var(--planning); } .t3 { --tint:var(--vergadering); }
+.t4 { --tint:#8a6d3b; } .t5 { --tint:#267223; } .t6 { --tint:var(--accent); } .t7 { --tint:#3d5a80; }
+
+footer { border-top:1px solid var(--border); background:#fff; }
+footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; font-size:12px; color:var(--muted); }
+
+@media (max-width:900px) { .top-grid { grid-template-columns:minmax(0, 1fr); } }
+@media (max-width:600px) { .hero h1 { font-size:26px; } .search-wrap { flex-basis:100%; order:3; } }
+@media (prefers-reduced-motion: reduce) { .chev { transition:none; } }
+</style>
+
+<header class="topbar pad">
+  <div class="inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🎭</div>
+      <div><div class="brand-title">FOH-prikbord</div><div class="brand-sub">be•at · Trixxo Theater</div></div>
+    </div>
+    <a class="btn" id="meld" href="#" target="_blank" rel="noopener">+ Iets melden</a>
+  </div>
+</header>
+
+<main class="inner pad">
+  <nav class="links" id="links" aria-label="Snelkoppelingen"></nav>
+  <div class="hero">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="hero-title"></h1>
+      <p class="hero-sub" id="hero-sub"></p>
+      <div class="countdown" id="countdown" hidden aria-live="polite"></div>
+    </div>
+    <span class="sync-pill" id="sync"></span>
+  </div>
+
+  <div class="top-grid">
+    <section class="card tint-show" aria-labelledby="h-show">
+      <div class="card-head"><h2 id="h-show"><span class="hico" aria-hidden="true">🎟️</span><span id="show-head">Show</span></h2><span class="count" id="show-date"></span></div>
+      <div id="show-body"></div>
+    </section>
+    <section class="card tint-show" aria-labelledby="h-next">
+      <div class="card-head"><h2 id="h-next"><span class="hico" aria-hidden="true">📅</span>Komende shows</h2></div>
+      <div class="next" id="next"></div>
+    </section>
+  </div>
+
+  <section class="news-card" id="new-card" aria-labelledby="h-new">
+    <div class="news-head"><h2 id="h-new">NIEUWS</h2></div>
+    <div id="new-rows" class="news-list"></div>
+  </section>
+
+  <section class="card" id="meldingen" aria-labelledby="h-meld">
+    <div class="card-head"><h2 id="h-meld"><span class="hico" aria-hidden="true">📝</span>Meldingen</h2><span class="count" id="meld-count"></span></div>
+    <div class="m-table" role="table" aria-label="Meldingen">
+      <div class="m-row m-headrow" role="row"><span role="columnheader">Door wie</span><span role="columnheader">Wat is het probleem</span><span role="columnheader">Oplossing</span></div>
+      <div id="m-rows" role="rowgroup"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pad"><div class="inner"><span id="upd"></span><span id="meld-note"></span></div></footer>
+
+<!-- SHOWS: wordt automatisch ingevuld door prikbord-shows.ps1 (uit shows-tt.js, personeel.js, fiche-uren.js). Niet met de hand aanpassen. -->
+<script type="application/json" id="shows">
+{"bijgewerkt":"2026-11-28T18:31","shows":[{"datum":"2026-10-31","uur":"20:00","titel":"Michael Jackson Celebration","promotor":"Mediascene","uren":"20:00-22:00","foh":"Marie-Paule","kassa":"Bram","eindverantw":"Kurt","techniek":"Niels (begin-14:00) + 13u00 Rik + Mike","dokter":null,"dokterBekend":true,"kassafiche":null},{"datum":"2026-11-01","uur":"14:00","titel":"Roodkapje","promotor":"Deep Bridge","uren":"14:00-15:15","foh":"Marie-Paule","kassa":"Zoë","eindverantw":"Kurt","techniek":"Mike + Kurt S.","dokter":"Wouter Ghijsebrechts","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-07","uur":"11:00","titel":"De Mega Sint Show 2026","promotor":"Media Dome","uren":null,"foh":"Zoë","kassa":"Bram","eindverantw":"Kurt","techniek":"Niels + Mike","dokter":"Wouter Ghijsebrechts","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-07","uur":"14:00","titel":"De Mega Sint Show 2026","promotor":"Media Dome","uren":null,"foh":"Zoë","kassa":"Bram","eindverantw":"Kurt","techniek":"Niels + Mike","dokter":"Marianne Bertels","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-07","uur":"20:30","titel":"We all sing ABBA","promotor":"Media Dome","uren":null,"foh":"Marie-Paule","kassa":"Bram","eindverantw":"Kurt","techniek":"Niels + Mike","dokter":"Gert Huysmans","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-10","uur":"20:00","titel":"Bart De Pauw","promotor":"Gracia Live","uren":"20:00-21:40","foh":"Joël","kassa":"Stefanie","eindverantw":"Anniek","techniek":"Jef + Mike","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-11","uur":"20:00","titel":"Bart De Pauw","promotor":"Gracia Live","uren":"20:00-21:40","foh":"Marie-Paule","kassa":"Ans","eindverantw":"Anniek","techniek":"Jordi + Tully","dokter":"Jago Van Soom","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-14","uur":"19:00","titel":"Cinderella","promotor":"Music Hall","uren":"19:00 - pauze 20:20-20:45 - 21:15","foh":"Marie-Paule","kassa":"Zoë","eindverantw":"Anniek","techniek":"Niels + Rik (Jordi + Rik op 13/11)","dokter":"Marianne Bertels","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-15","uur":"20:30","titel":"KAOS","promotor":"Ediz Entertainment","uren":"20:30-22:30","foh":"Ans","kassa":"Stefanie","eindverantw":"Anniek","techniek":"Thijs, Jef","dokter":"Rabia Dag","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-20","uur":"20:00","titel":"Erhan Demirci \"Made in Cité\"","promotor":"Comedyshows.be","uren":"20:00-22:00","foh":"Joël","kassa":"Bram","eindverantw":"Anniek","techniek":"Jordi + Rik + Tully","dokter":"Jan Fraiponts","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-21","uur":"20:00","titel":"Bouke Rocks Elvis","promotor":"SHOW-TIME.be","uren":"20:00 - pauze 21:00-21:25 - 22:45","foh":"Marie-Paule","kassa":"Bram","eindverantw":"Kurt","techniek":"Thijs + Rik","dokter":null,"dokterBekend":true,"kassafiche":null},{"datum":"2026-11-28","uur":"20:00","titel":"Elvis the Concert","promotor":"SHOW-TIME.be","uren":"20:00 - pauze 21:00-21:20 - 22:20","foh":"Zoë","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Niels, Jef","dokter":"Gert Huysmans","dokterBekend":true,"kassafiche":null},{"datum":"2026-11-29","uur":"15:00","titel":"Spiekpietjes","promotor":"Lust for Live","uren":"15:00 - pauze 15:45-16:10 - 16:40","foh":"Marie-Paule","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Jordi (13:30-einde), Niels + Rik","dokter":"Joris Jansen","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-04","uur":"20:00","titel":"Arnout Van den Bossche \"Coach\"","promotor":"Comedyshows.be","uren":"20:00-21:40","foh":"Joël","kassa":"Bram","eindverantw":"Kurt","techniek":"Jordi (07:00-14:30), Niels (?-?), Thijs, Jef (07:00-16:30) + Rik + Tully + Tom (stoelen)","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-05","uur":"20:00","titel":"Natalia, The Christmas Experience","promotor":"House of Entertainment","uren":"20:00-21:40","foh":"Ans","kassa":"Bram","eindverantw":"Anniek","techniek":"Niels, Jef","dokter":"Annick Van Hoof","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-10","uur":"20:00","titel":"Kamal Kharmach - Mag ik even? 2026","promotor":"Kharkader GCV","uren":"20:00-21:30","foh":"Ans","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Jordi (09:00-EHBO), Niels (begin-EHBO), Thijs + Tully + Tom + Werner","dokter":"Eva De Vis","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-11","uur":"20:00","titel":"Kamal Kharmach - Mag ik even? 2027","promotor":"Kharkader GCV","uren":"20:00-21:30","foh":"Zoë","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Rik + Tom + Mike","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-12","uur":"20:00","titel":"ABBA door ABBA4U \"The Wembley Highlights\"","promotor":"SHOW-TIME.be","uren":null,"foh":"Marie-Paule","kassa":"Bram","eindverantw":"Anniek","techniek":"Mike + Kurt","dokter":null,"dokterBekend":true,"kassafiche":null},{"datum":"2026-12-13","uur":"20:00","titel":"Carmen by The Antonio Gades Company","promotor":"Stage Magic","uren":null,"foh":"Zoë","kassa":"Stefanie","eindverantw":"Anniek","techniek":"Jef + Mike","dokter":"Marianne Bertels","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-18","uur":"20:00","titel":"Bee Gees - 60 Years of Hits","promotor":"SHOW-TIME.be","uren":null,"foh":"Ans","kassa":"Bram","eindverantw":"Kurt","techniek":"Rik + Tom + Mike","dokter":null,"dokterBekend":true,"kassafiche":null},{"datum":"2026-12-20","uur":"11:00","titel":"Maya Show: Samen Picknicken","promotor":"Studio 100","uren":"11:00-11:50","foh":"Zoë","kassa":"Bram","eindverantw":"Anniek","techniek":"Tully + Mike","dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2026-12-20","uur":"13:30","titel":"Maya Show: Samen Picknicken","promotor":"Studio 100","uren":"13:30-14:20","foh":"Zoë","kassa":"Bram","eindverantw":"Anniek","techniek":"Tully + Mike","dokter":"Marianne Bertels","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-20","uur":"16:00","titel":"Maya Show: Samen Picknicken","promotor":"Studio 100","uren":"16:00-16:50","foh":"Zoë","kassa":"Bram","eindverantw":"Anniek","techniek":"Tully + Mike","dokter":"Wouter Ghijsebrechts","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-22","uur":"20:00","titel":"Yannick Noben","promotor":"Comedyshows.be","uren":null,"foh":"Marie-Paule","kassa":"Stefanie","eindverantw":"Anniek","techniek":"Jordi, Niels (07:00-16:30), Thijs (07:00-16:30), Jef (07:00-16:30) + Mike","dokter":"Annick Van Hoof","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-23","uur":"20:00","titel":"Yannick Noben","promotor":"Comedyshows.be","uren":null,"foh":"Zoë","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Thijs + Mike","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-26","uur":"20:00","titel":"Dana Winner \u0027Kerstconcert\u0027","promotor":"SHOW-TIME.be","uren":null,"foh":"Marie-Paule","kassa":"Zoë","eindverantw":"Anniek","techniek":"Thijs + Mike","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-27","uur":"15:00","titel":"Notenkraker","promotor":"Music Hall","uren":null,"foh":"Zoë","kassa":"Stefanie","eindverantw":"Kurt","techniek":"Jordi, Jef","dokter":"Eva De Vis","dokterBekend":true,"kassafiche":null},{"datum":"2026-12-30","uur":"20:00","titel":"Helmut Lotti goes Classic","promotor":"Gracia Live","uren":null,"foh":"Marie-Paule","kassa":"Bram","eindverantw":"Anniek","techniek":"Jordi, Jef","dokter":"Luc Janssen","dokterBekend":true,"kassafiche":null},{"datum":"2027-01-03","uur":"16:00","titel":"Yannick Noben","promotor":"Comedyshows.be","uren":null,"foh":"Zoë","kassa":"Stefanie","eindverantw":"","techniek":"Jordi","dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-08","uur":"19:30","titel":"Oliver Twist","promotor":"Deep Bridge","uren":null,"foh":"Joël","kassa":"Zoë","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-09","uur":"14:00","titel":"Oliver Twist","promotor":"Deep Bridge","uren":null,"foh":"Marie-Paule","kassa":"Stefanie","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-09","uur":"19:00","titel":"Oliver Twist","promotor":"Deep Bridge","uren":null,"foh":"Marie-Paule","kassa":"Stefanie","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-10","uur":"15:00","titel":"Oliver Twist","promotor":"Deep Bridge","uren":null,"foh":"Ans","kassa":"Bram","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-15","uur":"20:00","titel":"Rob Lamberti presents A Celebration of George Michael","promotor":"Trib Events","uren":null,"foh":"Marie-Paule","kassa":"Stefanie","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-16","uur":"20:00","titel":"Salvatore Adamo - C\u0027est ma Vie","promotor":"House of Entertainment","uren":null,"foh":"Ans","kassa":"Bram","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null},{"datum":"2027-01-23","uur":"20:00","titel":"Els De Schepper \"(B)engel\"","promotor":"Comedyshows.be","uren":null,"foh":"Zoë","kassa":"Bram","eindverantw":"","techniek":null,"dokter":null,"dokterBekend":false,"kassafiche":null}]}
+</script>
+
+<!-- MELDINGEN UIT HET FORMULIER: wordt automatisch ingevuld door prikbord-meldingen.ps1 (enkel rijen met "ja" in kolom "Op prikbord"). Niet met de hand aanpassen. -->
+<script type="application/json" id="meldingen-form">
+{"bijgewerkt":"2026-11-28T18:31","formulier":"https://docs.google.com/forms/d/1UTkhZfhHGppFo2QV4KHEhWp24Zjm4pgf1JxSYJhqjCk/viewform","meldingen":[]}
+</script>
+
+<!-- WEETJES. Datums JJJJ-MM-DD. soort: weetje | wijziging | vraag. beslissen: ja | melden | bellen. kort = één regel in het overzicht. -->
+<script type="application/json" id="data">
+{
+  "bijgewerkt": "2026-11-26",
+  "meldFormulier": "",
+  "fohTeam": ["Marie-Paule", "Zoë", "Joël", "Ans"],
+  "snelkoppelingen": [
+    { "naam": "Boxoffice verkoop", "icoon": "📊", "url": "https://docs.google.com/spreadsheets/d/10dMC47OGQvLXdY1YM44F_HnBjn56E5yl/edit" },
+    { "naam": "Oplaadkaart dokters", "icoon": "🩺", "url": "https://docs.google.com/spreadsheets/d/1RuDkLJJPri5qZUS5DzGHts6SSj88uQFN/edit" },
+    { "naam": "Aanwezigen & no-shows", "icoon": "📋", "url": "https://workhome778.sharepoint.com/:x:/r/Home/Mcal/_layouts/15/Doc.aspx?sourcedoc=%7BEA93AC05-4B07-439C-93A4-72946FF38572%7D&file=%2726%20-%20TRIXXO%20THEATER-ARENA%20AANWEZIGEN%20&%20NO-SHOWS.xlsx=&fromShare=true&action=default&mobileredirect=true" },
+    { "naam": "Gmail", "icoon": "✉️", "url": "https://mail.google.com/mail/u/0/" }
+  ],
+  "meldingen": [
+    {
+      "datum": "2026-11-21",
+      "door": "Marie-Paule",
+      "probleem": "Geen geld enveloppe in de kassa van de vestiaire.",
+      "oplossing": "Er staat nu een doos lege enveloppes in de vestiaire, zodat de vestiairedames ze zelf bij de hand hebben."
+    }
+  ],
+  "volgorde": ["Tickets & toegang", "Vestiaire", "Kassa & cash", "Klanten & klachten", "Toegankelijkheid", "Materiaal & gebouw", "Personeel & vrijwilligers", "Veiligheid & EHBO", "Artiest & productie", "Andere"],
+  "items": [
+    {
+      "id": "kerstboom",
+      "soort": "wijziging",
+      "datum": "2026-11-20",
+      "onderwerp": "Andere",
+      "titel": "De kerstboom staat! 🎄🎄🎄🎄🎄",
+      "kort": "Het theater is in kerstsfeer: de kerstboom staat er sinds vorige week.",
+      "nieuws": true,
+      "punten": [],
+      "door": "Anniek"
+    },
+    {
+      "id": "affichekaders",
+      "soort": "wijziging",
+      "datum": "2026-11-27",
+      "onderwerp": "Materiaal & gebouw",
+      "titel": "5 extra affichekaders in het theater",
+      "kort": "Meer plaats voor onze promotoren, maar ook meer kans op verouderde affiches.",
+      "nieuws": true,
+      "punten": [
+        "Om onze promotoren tegemoet te komen hangen er 5 extra affichekaders in het theater.",
+        "Meer kaders betekent ook meer kans dat er ergens nog een affiche van een voorbije show hangt.",
+        "Zie je een oude affiche hangen? Maak er zeker een melding van via \"+ Iets melden\"."
+      ],
+      "door": "Anniek"
+    },
+    {
+      "id": "fotopasjes",
+      "soort": "wijziging",
+      "datum": "2026-11-27",
+      "onderwerp": "Pers & fotografen",
+      "titel": "Fotopasjes voor fotografen en pers",
+      "nieuws": true,
+      "kort": "Fotografen mogen altijd een fotopasje krijgen.",
+      "punten": [
+        "Geef fotografen een fotopasje (PHOTO/PRESS) mee.",
+        "Pasjes liggen in de zwarte kast.",
+        "Vul in: datum, show en naam van de fotograaf."
+      ],
+      "foto": "fotopas.jpg",
+      "fotoAlt": "Fotopasjes PHOTO/PRESS van Trixxo Theater Hasselt; één ingevuld met datum, show en naam",
+      "door": "Anniek"
+    },
+    {
+      "id": "mobile-only",
+      "soort": "wijziging",
+      "datum": "2026-11-26",
+      "onderwerp": "Tickets & toegang",
+      "titel": "Mobile Only-tickets",
+      "kort": "Shows die vanaf 1/1/2027 in verkoop gaan: ticket enkel in de app.",
+      "nieuws": true,
+      "punten": [
+        "Print, PDF of screenshot = niet geldig: laat de Ticketmaster- of be•at-app openen.",
+        "Drukke shows: bewegende barcode (SafeTix), een screenshot scant niet.",
+        "Ticket van een vriend: via Ticket Transfer, staat in de app van de bezoeker zelf.",
+        "Al gescand? De bezoeker ziet dat zelf in de app.",
+        "Shows die vóór 2027 in verkoop gingen: PDF en papier blijven geldig."
+      ],
+      "vraag": "Geen smartphone of lege batterij? Nog geen afspraak: meld wat je deed.",
+      "doen": [
+        "Laat de klant de Ticketmaster- of be•at-app openen.",
+        "Drukke shows: bewegende barcode (SafeTix), een screenshot scant niet.",
+        "Ticket van een vriend gekregen? Via Ticket Transfer, het staat dan in de app van de bezoeker.",
+        "In de app ziet de klant zelf of zijn ticket al gescand is.",
+        "Overgangsperiode: oudere shows kunnen nog PDF-tickets hebben."
+      ],
+      "beslissen": "ja",
+      "door": "Anniek"
+    },
+    {
+      "id": "geen-smartphone",
+      "soort": "vraag",
+      "datum": "2026-11-26",
+      "onderwerp": "Tickets & toegang",
+      "titel": "Klant zonder smartphone of met lege batterij (Mobile Only)",
+      "kort": "Nog geen afspraak. Meld wat je deed, dan komt het hier."
+    },
+    {
+      "id": "frauduleuze-tickets",
+      "soort": "weetje",
+      "datum": "2026-11-22",
+      "onderwerp": "Tickets & toegang",
+      "titel": "Barcode niet gevonden (ticket via frauduleuze site)",
+      "kort": "Klant downloadt de tickets zelf via de website waar hij kocht, ter plaatse op zijn gsm.",
+      "doen": [
+        "De klant moet de tickets zelf downloaden via de website waar hij ze kocht.",
+        "Laat hem dat ter plaatse op zijn gsm doen, daarna gewoon scannen."
+      ],
+      "beslissen": "ja",
+      "door": "[naam FOH]"
+    },
+    {
+      "id": "vestiaire-enveloppen",
+      "soort": "weetje",
+      "datum": "2026-11-20",
+      "onderwerp": "Vestiaire",
+      "titel": "Enveloppe voor het cashgeld",
+      "kort": "Er staat een doos lege enveloppes in de vestiaire.",
+      "doen": [
+        "Er staat een doos lege enveloppes in de vestiaire, zodat de vestiairedames ze zelf bij de hand hebben.",
+        "Bijna leeg? Meld het, dan wordt ze aangevuld."
+      ],
+      "beslissen": "ja",
+      "door": "Marie-Paule"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('data').textContent);
+  var sd = JSON.parse(document.getElementById('shows').textContent);
+  var mf = {}; try { mf = JSON.parse(document.getElementById('meldingen-form').textContent); } catch (e) {}
+  if (!data.meldFormulier && mf.formulier) data.meldFormulier = mf.formulier;
+  data.meldingen = (data.meldingen || []).concat(mf.meldingen || []);
+  var now = new Date(); now.setHours(0, 0, 0, 0);
+  var MONTHS = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  var MON = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  var WEEK = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+  var WK = ['zo','ma','di','wo','do','vr','za'];
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function short(s) { var x = parse(s); return x.getDate() + '/' + (x.getMonth() + 1); }
+  function long(d) { return WEEK[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function diff(s) { return Math.round((parse(s) - now) / 86400000); }
+  function isNew(s) { var a = -diff(s); return a >= 0 && a <= 14; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- meld-knop + voet ---------- */
+  var meld = document.getElementById('meld');
+  if (/^https:\/\//.test(data.meldFormulier || '')) meld.href = data.meldFormulier;
+  else { meld.removeAttribute('href'); meld.setAttribute('aria-disabled', 'true'); document.getElementById('meld-note').textContent = 'Meldformulier volgt. Tot dan: noteer het in je zaalverslag.'; }
+  document.getElementById('upd').textContent = 'Bijgewerkt op ' + short(data.bijgewerkt) + '. Fout of verouderd? Meld het.';
+
+  /* ---------- snelkoppelingen ---------- */
+  var lk = document.getElementById('links');
+  var sk = (data.snelkoppelingen || []).filter(function (l) { return /^https:\/\//.test(l.url || ''); });
+  if (!sk.length) lk.hidden = true;
+  else {
+    lk.appendChild(el('span', 'lbl', 'Snelkoppelingen'));
+    sk.forEach(function (l) {
+      var a = el('a', 'link'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      if (l.icoon) a.appendChild(el('span', null, l.icoon));
+      a.appendChild(el('span', null, l.naam)); a.appendChild(el('span', 'ext', '↗'));
+      lk.appendChild(a);
+    });
+  }
+
+  /* ---------- begroeting voor FOH + kassa (elke dag een andere, de hele dag dezelfde) ---------- */
+  function greeting(s) {
+    var h = new Date().getHours();
+    var groet = h < 12 ? 'Goeiemorgen' : h < 18 ? 'Goeiemiddag' : 'Goeienavond';
+    var f = (s.foh || '').trim(), k = (s.kassa || '').trim(), t = s.titel;
+    var duo = f && k ? f + ' en ' + k : (f || k);
+    var lines = f && k ? [
+      groet + ' ' + f + ' en ' + k + '! Vandaag staat ' + t + ' op het menu 🎭',
+      'Hé ' + f + ', hé ' + k + '! Klaar om de zaal vol glimlachen te krijgen?',
+      f + ' aan de deur, ' + k + ' achter de kassa: het dreamteam voor vandaag is compleet ✨',
+      'Lichten aan, deuren bijna open! Welkom ' + f + ' en ' + k + ' 🎟️',
+      'Daar zijn ze dan: ' + f + ' en ' + k + '. Showtime! 🌟',
+      'Goed volk vandaag: ' + f + ' en ' + k + '. Maak er een topavond van 💚',
+      f + ' en ' + k + ', jullie zijn de eerste glimlach die het publiek straks ziet 😊',
+      'Koffie klaar, ' + f + '? Wisselgeld geteld, ' + k + '? Dan kan het feest beginnen ☕',
+      groet + ', duo van de dag! ' + f + ' en ' + k + ', de zaal is van jullie 🎉',
+      'Het doek gaat straks op. ' + f + ' en ' + k + ', jullie zetten het decor voor de bezoekers 🎬',
+      f + ' + ' + k + ' = een vlotte avond. Succes, en geniet ervan! 🍀'
+    ] : duo ? [
+      groet + ' ' + duo + '! Vandaag staat ' + t + ' op het menu 🎭',
+      'Welkom ' + duo + '! Klaar voor ' + t + '? 🎟️',
+      'Showtime, ' + duo + '! Maak er een topavond van 💚'
+    ] : [
+      groet + ', team! Vandaag staat ' + t + ' op het menu 🎭',
+      'Welkom allemaal! Klaar voor ' + t + '? 🎟️'
+    ];
+    var seed = 0, key = s.datum + s.titel;
+    for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    return lines[seed % lines.length];
+  }
+
+  /* ---------- aftellen: deuren (1u voor aanvang), start, pauze, einde ---------- */
+  function hm(datum, t) { if (!t || !/^\d\d:\d\d$/.test(t)) return null; var d = parse(datum); var p = t.split(':'); d.setHours(+p[0], +p[1], 0, 0); return d; }
+  function moments(s) {
+    var start = hm(s.datum, s.uur); if (!start) return [];
+    var deur = new Date(start.getTime() - 3600000);
+    var m = [{ t: deur, label: 'Deuren open over', naam: 'deuren' }, { t: start, label: 'Show start over', naam: 'start' }];
+    var u = s.uren || '';
+    var pz = u.match(/pauze\s*(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/);
+    if (pz && pz[1] !== '00:00') { m.push({ t: hm(s.datum, pz[1]), label: 'Pauze over', naam: 'pauze' }); m.push({ t: hm(s.datum, pz[2]), label: 'Tweede deel start over', naam: 'tweede deel' }); }
+    var all = u.match(/\d\d:\d\d/g) || [];
+    var eind = all.length ? all[all.length - 1] : null;
+    if (eind && eind !== s.uur && eind !== '00:00') m.push({ t: hm(s.datum, eind), label: 'Einde voorzien over', naam: 'einde' });
+    return m.filter(function (x) { return x.t; }).sort(function (a, b) { return a.t - b.t; });
+  }
+  function fmt(ms) {
+    var min = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(min / 60), mm = min % 60;
+    return h ? h + 'u ' + (mm < 10 ? '0' : '') + mm + ' min' : mm + ' min';
+  }
+  function hhmm(d) { return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function startCountdown(list) {
+    var box = document.getElementById('countdown');
+    function tick() {
+      var now2 = new Date(), cur = null, s = null, ms = [];
+      for (var i = 0; i < list.length && !cur; i++) { ms = moments(list[i]); cur = ms.filter(function (x) { return x.t > now2; })[0]; s = list[i]; }
+      box.textContent = '';
+      if (!cur) {
+        var last = list[list.length - 1];
+        if (!moments(last).length) { box.hidden = true; return; }
+        box.appendChild(el('span', 'cd-time', 'Bedankt voor vandaag! 💚'));
+        box.hidden = false; return;
+      }
+      box.appendChild(el('span', 'cd-label', cur.label + (list.length > 1 ? ' (' + s.uur + ')' : '')));
+      box.appendChild(el('span', 'cd-time', fmt(cur.t - now2)));
+      var idx = ms.indexOf(cur), nxt = ms[idx + 1];
+      box.appendChild(el('span', 'cd-next', 'om ' + hhmm(cur.t) + (cur.label.indexOf('Deuren') === 0 ? ' · 1 uur voor aanvang' : '') + (nxt ? ' · daarna ' + nxt.naam + ' om ' + hhmm(nxt.t) : '')));
+      box.hidden = false;
+    }
+    tick(); setInterval(tick, 30000);
+  }
+
+  /* ---------- show van vandaag / volgende ---------- */
+  var shows = (sd.shows || []).filter(function (s) { return diff(s.datum) >= 0; })
+    .sort(function (a, b) { return (a.datum + a.uur) < (b.datum + b.uur) ? -1 : 1; });
+  var vandaag = shows.filter(function (s) { return diff(s.datum) === 0; });
+  var focus = vandaag.length ? vandaag : (shows.length ? shows.filter(function (s) { return s.datum === shows[0].datum; }) : []);
+
+  document.getElementById('eyebrow').textContent = 'Vandaag · ' + long(now);
+  var ht = document.getElementById('hero-title'), hs = document.getElementById('hero-sub');
+  if (vandaag.length) {
+    ht.textContent = greeting(vandaag[0]);
+    hs.textContent = (vandaag.length > 1 ? vandaag.length + ' voorstellingen vandaag, eerste om ' + vandaag[0].uur : vandaag[0].titel + ' · ' + vandaag[0].uur) + '. Kijk even bij NIEUWS wat er veranderd is.';
+    startCountdown(vandaag);
+  } else if (focus.length) {
+    var dd = diff(focus[0].datum);
+    ht.textContent = 'Geen show vandaag';
+    hs.textContent = 'Volgende: ' + focus[0].titel + ', ' + (dd === 1 ? 'morgen' : long(parse(focus[0].datum))) + '.';
+  } else {
+    ht.textContent = 'Geen show gepland';
+    hs.textContent = 'Er staan geen komende shows in het overzicht.';
+  }
+  if (sd.bijgewerkt) { var b = sd.bijgewerkt.split('T'); document.getElementById('sync').textContent = 'Planning van ' + short(b[0]) + ' om ' + (b[1] || ''); }
+  else document.getElementById('sync').hidden = true;
+
+  var showBody = document.getElementById('show-body');
+  if (!focus.length) {
+    document.getElementById('show-head').textContent = 'Show';
+    showBody.appendChild(el('p', 'noshow', 'Geen show in het overzicht.'));
+  } else {
+    document.getElementById('show-head').textContent = vandaag.length ? 'Vandaag' : 'Volgende show';
+    document.getElementById('show-date').textContent = long(parse(focus[0].datum));
+    focus.forEach(function (s, i) {
+      if (focus.length > 1) { var h = el('h3', null, s.uur + ' · ' + s.titel); h.style.cssText = 'margin:' + (i ? '18px' : '0') + ' 0 10px;font-size:16px'; showBody.appendChild(h); }
+      else { var t = el('p', null, s.titel); t.style.cssText = 'margin:0 0 12px;font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink)'; showBody.appendChild(t); }
+      var facts = el('div', 'facts');
+      function fact(l, v) { if (!v && v !== 0) return; var f = el('div', 'fact'); f.appendChild(el('span', 'l', l)); f.appendChild(el('span', 'v', String(v))); facts.appendChild(f); }
+      fact('Aanvang', s.uur);
+      if (s.uren && s.uren.indexOf('00:00-00:00') < 0) fact('Volgens fiche', s.uren);
+      else if (s.uren) fact('Volgens fiche', s.uren.replace(/ - pauze 00:00-00:00/, ''));
+      fact('Promotor', s.promotor);
+      showBody.appendChild(facts);
+      var team = el('div', 'team');
+      function member(l, v, cls, missingText) {
+        var m = el('div', 'member' + (cls ? ' ' + cls : '') + (v ? '' : ' missing'));
+        m.appendChild(el('span', 'l', l)); m.appendChild(el('span', 'v', v || missingText)); team.appendChild(m);
+      }
+      member('Zaalverantwoordelijke (FOH)', s.foh, 'foh', 'nog niet ingepland');
+      member('Kassa', s.kassa, '', 'nog niet ingepland');
+      member('Eindverantwoordelijke', s.eindverantw, '', 'nog niet ingepland');
+      member('Techniek', s.techniek, '', 'nog niet ingepland');
+      if (s.dokterBekend) member('Dokter', s.dokter, '', 'geen dokter toegewezen');
+      showBody.appendChild(team);
+    });
+  }
+
+  var next = document.getElementById('next');
+  var later = shows.filter(function (s) { return focus.indexOf(s) < 0; }).slice(0, 4);
+  if (!later.length) next.appendChild(el('p', 'empty', 'Geen komende shows in het overzicht.'));
+  later.forEach(function (s) {
+    var d = parse(s.datum), r = el('div', 'nrow');
+    var nd = el('div', 'nd'); nd.appendChild(el('span', null, WK[d.getDay()])); nd.appendChild(el('b', null, String(d.getDate()))); nd.appendChild(el('span', null, MON[d.getMonth()]));
+    var tx = el('div'); tx.style.minWidth = '0';
+    tx.appendChild(el('div', 'nt', s.titel));
+    tx.appendChild(el('div', 'ns', s.uur + ' · FOH ' + (s.foh || 'nog open') + (s.kassa ? ' · kassa ' + s.kassa : '')));
+    r.appendChild(nd); r.appendChild(tx); next.appendChild(r);
+  });
+
+  /* ---------- weetjes ---------- */
+  var rank = { wijziging: 0, weetje: 1, vraag: 2 };
+  var items = (data.items || []).slice().sort(function (a, b) {
+    var r = (rank[a.soort] || 1) - (rank[b.soort] || 1); if (r) return r;
+    return a.datum < b.datum ? 1 : -1;
+  });
+
+  function row(it, withTopic) {
+    var d = el('details');
+    var s = el('summary');
+    s.appendChild(el('span', 's-title', it.titel));
+    var tags = el('span', 's-tags');
+    if (it.soort === 'wijziging') tags.appendChild(el('b', 'badge alert', 'LET OP'));
+    if (isNew(it.datum)) tags.appendChild(el('b', 'badge new', 'NIEUW'));
+    tags.appendChild(el('span', 'chev', '▶'));
+    s.appendChild(tags);
+    if (it.kort) s.appendChild(el('span', 's-short', (withTopic ? it.onderwerp + ' · ' : '') + it.kort));
+    d.appendChild(s);
+    var b = el('div', 'body');
+    if (it.geldt) b.appendChild(el('p', 'valid', it.geldt));
+    if (it.doen && it.doen.length) { var ul = el('ul'); it.doen.forEach(function (t) { ul.appendChild(el('li', null, t)); }); b.appendChild(ul); }
+    if (it.soort === 'vraag') b.appendChild(el('p', 'q', 'Weet jij wat je hier best doet? Meld het, dan komt het bij de weetjes.'));
+    b.appendChild(el('p', 'meta', 'sinds ' + short(it.datum) + (it.door ? ' · via ' + it.door : '')));
+    d.appendChild(b);
+    return d;
+  }
+
+  // NIEUWS: blijft staan tot elke FOH na het bericht een (afgelopen) shift had
+  var allShows = sd.shows || [];
+  var team = data.fohTeam && data.fohTeam.length ? data.fohTeam
+    : Array.from(new Set(allShows.map(function (s) { return s.foh; }).filter(Boolean)));
+  function readStatus(it) {
+    return team.map(function (name) {
+      var done = allShows.some(function (s) { return s.foh === name && s.datum >= it.datum && diff(s.datum) < 0; });
+      var nxt = allShows.filter(function (s) { return s.foh === name && diff(s.datum) >= 0; })
+        .sort(function (a, b) { return a.datum < b.datum ? -1 : 1; })[0];
+      return { name: name, done: done, next: nxt };
+    });
+  }
+  var nr = document.getElementById('new-rows');
+  // laatste 5 nieuwsberichten; oudere onder "Vorige" (dichtgeklapt)
+  var news = items.filter(function (it) { return it.nieuws; })
+    .sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+  function newsTable(label) {
+    var tbl = el('div', 'm-table'); tbl.setAttribute('role', 'table'); tbl.setAttribute('aria-label', label);
+    var hr = el('div', 'm-row m-headrow n-row'); hr.setAttribute('role', 'row');
+    ['Wanneer', 'Wat', 'Wat doe je'].forEach(function (t) { var c = el('span', null, t); c.setAttribute('role', 'columnheader'); hr.appendChild(c); });
+    tbl.appendChild(hr); return tbl;
+  }
+  var recent = news.slice(0, 5), older = news.slice(5);
+  var tblNew = newsTable('Nieuws'), tblOld = null;
+  if (!news.length) nr.appendChild(el('p', 'news-empty', 'Geen nieuws.'));
+  else nr.appendChild(tblNew);
+  if (older.length) {
+    var dv = el('details', 'n-prev'); var sm = el('summary', null, 'Vorige (' + older.length + ')'); dv.appendChild(sm);
+    tblOld = newsTable('Vorig nieuws'); dv.appendChild(tblOld); nr.appendChild(dv);
+  }
+  news.forEach(function (it, idx) {
+    var r = el('div', 'm-row n-row'); r.id = it.id; r.setAttribute('role', 'row');
+    var who = el('div', 'm-who'); who.setAttribute('role', 'cell');
+    who.appendChild(el('b', null, short(it.datum))); if (it.door) who.appendChild(el('span', null, 'door ' + it.door));
+    var wat = el('div', 'n-wat'); wat.setAttribute('role', 'cell');
+    wat.appendChild(el('b', null, it.titel)); if (it.kort) wat.appendChild(el('span', null, it.kort));
+    var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Wat doe je'));
+    var ul = el('ul'); (it.punten || []).forEach(function (p) { ul.appendChild(el('li', null, p)); }); doe.appendChild(ul);
+    if (it.vraag) doe.appendChild(el('p', 'n-vraag', it.vraag));
+    if (it.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(it.foto)) {
+      var fa = el('a'); fa.href = it.foto; fa.target = '_blank'; fa.rel = 'noopener';
+      var fi = el('img', 'm-foto'); fi.src = it.foto; fi.alt = it.fotoAlt || 'Foto bij het bericht'; fi.loading = 'lazy';
+      fa.appendChild(fi); doe.appendChild(fa);
+    }
+    r.appendChild(who); r.appendChild(wat); r.appendChild(doe);
+    (idx < 5 ? tblNew : tblOld).appendChild(r);
+  });
+
+  // Meldingen: door wie // probleem // oplossing, nieuwste eerst
+  var meldingen = (data.meldingen || []).slice().sort(function (a, b) { return a.datum < b.datum ? 1 : -1; });
+  var mr = document.getElementById('m-rows');
+  document.getElementById('meld-count').textContent = meldingen.length + (meldingen.length === 1 ? ' melding' : ' meldingen');
+  if (!meldingen.length) mr.appendChild(el('p', 'empty', 'Nog geen meldingen.'));
+  meldingen.forEach(function (m) {
+    var r = el('div', 'm-row'); r.setAttribute('role', 'row');
+    var who = el('div', 'm-who'); who.setAttribute('role', 'cell');
+    who.appendChild(el('b', null, m.door || 'onbekend')); who.appendChild(el('span', null, long(parse(m.datum))));
+    var pb = el('div'); pb.setAttribute('role', 'cell'); pb.appendChild(el('span', 'm-lbl', 'Probleem')); pb.appendChild(el('span', null, m.probleem));
+    var sl = el('div', 'm-sol' + (m.oplossing ? '' : ' open')); sl.setAttribute('role', 'cell');
+    sl.appendChild(el('span', 'm-lbl', 'Oplossing')); sl.appendChild(el('span', null, m.oplossing || 'Nog geen oplossing.'));
+    if (m.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(m.foto)) {
+      var a = el('a'); a.href = m.foto; a.target = '_blank'; a.rel = 'noopener';
+      var img = el('img', 'm-foto'); img.src = m.foto; img.alt = m.fotoAlt || 'Foto bij de melding'; img.loading = 'lazy';
+      a.appendChild(img); sl.appendChild(a);
+    }
+    r.appendChild(who); r.appendChild(pb); r.appendChild(sl); mr.appendChild(r);
+  });
+
+})();
+</script>
+
+</body></html>
