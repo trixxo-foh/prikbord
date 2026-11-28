@@ -332,6 +332,9 @@ details[open] > summary { background:var(--hover); }
 .upcoming .ns { font-size:11px; }
 .hero-row .countdown { align-self:stretch; margin-top:21px; display:flex; flex-wrap:wrap; align-content:center; }
 
+.pf-btn { align-self:flex-start; margin-top:10px; display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700; color:#fff; background:var(--ink); border-radius:999px; padding:8px 16px; }
+.pf-btn:hover { background:#3a2a1f; }
+.pf-btn .ext { opacity:.7; font-size:12px; }
 .bday { display:inline-block; margin-bottom:8px; background:linear-gradient(90deg, #fde7ef, #fff4d6); color:#a8325a; font-weight:700; border-radius:999px; padding:6px 14px; font-size:14px; }
 
 /* seizoenstintje: streepje onder de menubalk + label in de kop */
@@ -423,6 +426,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   "bijgewerkt": "2026-11-26",
   "meldFormulier": "",
   "fohTeam": ["Marie-Paule", "Zoë", "Joël", "Ans"],
+  "pfLijstCsv": "",
   "verjaardagen": [
     { "naam": "Zoë", "dag": "30-03" },
     { "naam": "Marie-Paule", "dag": "04-04" },
@@ -731,7 +735,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   } else {
     document.getElementById('show-head').textContent = vandaag.length ? 'Vandaag' : 'Volgende show';
     document.getElementById('show-date').textContent = long(parse(focus[0].datum));
-    var timelines = [];
+    var timelines = []; var ticketMains = window.__ticketMains = [];
     focus.forEach(function (s, i) {
       var d = parse(s.datum);
       /* ticket: stub met datum + titel + tijdlijn */
@@ -762,6 +766,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       if (steps.length) { main.appendChild(tl); timelines.push(steps); }
       if (!s.uren) main.appendChild(el('div', 'tk-note', 'Pauze en einde: nog niet in de productiefiche.'));
       tk.appendChild(stub); tk.appendChild(main); showBody.appendChild(tk);
+      ticketMains.push({ s: s, main: main });
 
       /* ploeg van de avond */
       var crew = el('div', 'crew');
@@ -965,6 +970,51 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     if (!lines.length) return;
     var b = el('div', 'bday', lines.join('   '));
     var ey = document.getElementById('eyebrow'); ey.parentNode.insertBefore(b, ey);
+  })();
+
+  /* ---------- productiefiche van vandaag: link uit het lijstje "PF-links" (Google Sheet, gepubliceerd als CSV) ---------- */
+  (function pfLinks() {
+    var url = data.pfLijstCsv || '';
+    var tm = window.__ticketMains || [];
+    if (!/^https:\/\/docs\.google\.com\//.test(url) || !tm.length || !window.fetch) return;
+    var todayItems = tm.filter(function (x) { return diff(x.s.datum) === 0; });
+    if (!todayItems.length) return;
+    function parseCsv(txt) {
+      var rows = [], row = [], cur = '', q = false;
+      for (var i = 0; i < txt.length; i++) {
+        var c = txt[i];
+        if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += c;
+      }
+      if (cur || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+    function toIso(v) {
+      v = (v || '').trim(); var m;
+      if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+      if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(v))) { var y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
+      return '';
+    }
+    fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (!txt) return;
+        var links = {};
+        parseCsv(txt).forEach(function (r) {
+          var iso = toIso(r[0]), lk = (r[1] || '').trim();
+          if (iso && /^https:\/\/(drive|docs)\.google\.com\//.test(lk)) links[iso] = lk;
+        });
+        todayItems.forEach(function (x) {
+          var lk = links[x.s.datum]; if (!lk) return;
+          var a = el('a', 'pf-btn'); a.href = lk; a.target = '_blank'; a.rel = 'noopener';
+          a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche van vandaag')); a.appendChild(el('span', 'ext', '↗'));
+          x.main.appendChild(a);
+        });
+      })
+      .catch(function () {});
   })();
 
   /* ---------- vanzelf verversen: elke 10 minuten de nieuwste versie ophalen ---------- */
