@@ -280,6 +280,8 @@ details[open] > summary { background:var(--hover); }
 #seizoen .bar .n { font-size:11px; }
 #seizoen .bar .m { font-size:10px; }
 
+.bday { display:inline-block; margin-bottom:8px; background:linear-gradient(90deg, #fde7ef, #fff4d6); color:#a8325a; font-weight:700; border-radius:999px; padding:6px 14px; font-size:14px; }
+
 /* seizoenstintje: streepje onder de menubalk + label in de kop */
 .season-stripe { height:5px; background:var(--stripe, transparent); }
 .season-tag { display:inline-block; margin-left:8px; font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:none; color:var(--season-fg, var(--show)); background:var(--season-bg, transparent); border-radius:999px; padding:2px 10px; vertical-align:1px; }
@@ -370,6 +372,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   "bijgewerkt": "2026-11-26",
   "meldFormulier": "",
   "fohTeam": ["Marie-Paule", "Zoë", "Joël", "Ans"],
+  "verjaardagen": [],
   "snelkoppelingen": [
     { "naam": "Boxoffice verkoop", "icoon": "📊", "url": "https://docs.google.com/spreadsheets/d/10dMC47OGQvLXdY1YM44F_HnBjn56E5yl/edit" },
     { "naam": "Oplaadkaart dokters", "icoon": "🩺", "url": "https://docs.google.com/spreadsheets/d/1RuDkLJJPri5qZUS5DzGHts6SSj88uQFN/edit" },
@@ -601,7 +604,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       if (!cur) {
         var last = list[list.length - 1];
         if (!moments(last).length) { box.hidden = true; return; }
-        box.appendChild(el('span', 'cd-time', 'Bedankt voor vandaag! 💚'));
+        box.appendChild(el('span', 'cd-time', 'Show gedaan!'));
+        box.appendChild(el('span', 'cd-next', 'Dankjewel voor ' + (last.uur >= '18:00' ? 'vanavond' : 'vandaag') + ' 💚'));
         box.hidden = false; return;
       }
       box.appendChild(el('span', 'cd-label', cur.label + (list.length > 1 ? ' (' + s.uur + ')' : '')));
@@ -900,6 +904,31 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     }
     r.appendChild(who); r.appendChild(pb); r.appendChild(sl); mr.appendChild(r);
   });
+
+  /* ---------- verjaardagen van het team ("dag": "dd-mm") ---------- */
+  (function birthdays() {
+    var list = data.verjaardagen || []; if (!list.length) return;
+    var werkt = {}; (vandaag || []).forEach(function (s) { if (s.foh) werkt[s.foh] = 1; if (s.kassa) werkt[s.kassa] = 1; });
+    var lines = [];
+    list.forEach(function (p) {
+      var m = /^(\d{1,2})-(\d{1,2})$/.exec(p.dag || ''); if (!m || !p.naam) return;
+      var bd = new Date(now.getFullYear(), +m[2] - 1, +m[1]);
+      var ago = Math.round((now - bd) / 86400000);
+      if (ago === 0) lines.push('🎂 Gelukkige verjaardag, ' + p.naam + '! 🎉');
+      else if (ago > 0 && ago <= 6 && werkt[p.naam]) lines.push('🎂 Nog een gelukkige verjaardag, ' + p.naam + '!');
+    });
+    if (!lines.length) return;
+    var b = el('div', 'bday', lines.join('   '));
+    var ey = document.getElementById('eyebrow'); ey.parentNode.insertBefore(b, ey);
+  })();
+
+  /* ---------- vanzelf verversen: elke 10 minuten de nieuwste versie ophalen ---------- */
+  setTimeout(function () {
+    try {
+      if (/github\.io$/.test(location.hostname)) location.replace(location.pathname + '?v=' + Date.now());
+      else location.reload();
+    } catch (e) {}
+  }, 10 * 60 * 1000);
 
 })();
 </script>
