@@ -280,6 +280,13 @@ details[open] > summary { background:var(--hover); }
 #seizoen .bar .n { font-size:11px; }
 #seizoen .bar .m { font-size:10px; }
 
+.month-dots { background:#fff; border-radius:14px; padding:12px; display:flex; flex-wrap:wrap; gap:6px; }
+.mdot { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; border:2px solid color-mix(in srgb, var(--show) 45%, #fff); background:#fff; cursor:default; }
+.mdot b { font-size:11px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+.mdot.done { background:var(--planning); border-color:var(--planning); }
+.mdot.done b { color:#fff; }
+.mdot.today { background:var(--show); border-color:var(--show); box-shadow:0 0 0 4px color-mix(in srgb, var(--show) 22%, transparent); }
+.mdot.today b { color:#fff; }
 .bday { display:inline-block; margin-bottom:8px; background:linear-gradient(90deg, #fde7ef, #fff4d6); color:#a8325a; font-weight:700; border-radius:999px; padding:6px 14px; font-size:14px; }
 
 /* seizoenstintje: streepje onder de menubalk + label in de kop */
@@ -746,58 +753,28 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
 
   /* ---------- seizoensoverzicht: shows per maand + aftellen ---------- */
   (function seasonBlock() {
-    var all = (sd.shows || []).slice().sort(function (a, b) { return (a.datum + a.uur) < (b.datum + b.uur) ? -1 : 1; });
-    if (!all.length) return;
-    var y0 = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-    var sStart = new Date(y0, 8, 1), sEnd = new Date(y0 + 1, 7, 31);
-    var inSeason = all.filter(function (s) { var d = parse(s.datum); return d >= sStart && d <= sEnd; });
-    if (!inSeason.length) return;
-    var MONTHS_SHORT = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
-    var months = [];
-    for (var i = 0; i < 12; i++) { var md = new Date(y0, 8 + i, 1); months.push({ y: md.getFullYear(), m: md.getMonth(), n: 0 }); }
-    inSeason.forEach(function (s) { var d = parse(s.datum); months.forEach(function (mo) { if (mo.y === d.getFullYear() && mo.m === d.getMonth()) mo.n++; }); });
-    while (months.length && months[months.length - 1].n === 0) months.pop();   // lege zomermaanden achteraan weglaten
-    // enkel de huidige en komende maanden: voorbije maanden zijn niet volledig in de planning
-    months = months.filter(function (mo) { return mo.y > now.getFullYear() || (mo.y === now.getFullYear() && mo.m >= now.getMonth()); });
-    if (!months.length) return;
-    var max = Math.max.apply(null, months.map(function (m) { return m.n; }));
+    /* Deze maand: zoveel shows achter de rug, zoveel nog te gaan (Anniek, 28/11/2026: eenvoudiger dan het seizoensoverzicht) */
     var curM = now.getMonth(), curY = now.getFullYear();
-    var nextMo = new Date(curY, curM + 1, 1);
-    var left = inSeason.filter(function (s) { return diff(s.datum) >= 0; });
-    var leftMonth = left.filter(function (s) { var d = parse(s.datum); return d.getMonth() === curM && d.getFullYear() === curY; });
-    var nextMonthN = inSeason.filter(function (s) { var d = parse(s.datum); return d.getMonth() === nextMo.getMonth() && d.getFullYear() === nextMo.getFullYear(); }).length;
-    var top = months.reduce(function (a, b) { return b.n > a.n ? b : a; }, months[0]);
-    var MON_LONG = MONTHS;
-
-    document.getElementById('season-title').textContent = 'Seizoen ' + y0 + '–' + String(y0 + 1).slice(2);
-    document.getElementById('season-sub').textContent = 'aantal shows per maand';
-
+    var month = (sd.shows || []).filter(function (s) { var d = parse(s.datum); return d.getMonth() === curM && d.getFullYear() === curY; })
+      .sort(function (a, b) { return (a.datum + a.uur) < (b.datum + b.uur) ? -1 : 1; });
+    if (!month.length) return;
+    var done = month.filter(function (s) { return diff(s.datum) < 0; });
+    var todo = month.filter(function (s) { return diff(s.datum) >= 0; });
+    document.getElementById('season-title').textContent = MONTHS[curM].charAt(0).toUpperCase() + MONTHS[curM].slice(1);
+    document.getElementById('season-sub').textContent = month.length + (month.length === 1 ? ' show' : ' shows') + ' deze maand';
     var st = document.getElementById('season-stats');
-    function stat(num, lbl, cls) { var b = el('div', 'stat' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'num', String(num))); b.appendChild(el('span', 'lbl', lbl)); st.appendChild(b); return b; }
-    stat(leftMonth.length, leftMonth.length === 1 ? 'show nog te gaan in ' + MON_LONG[curM] : 'shows nog te gaan in ' + MON_LONG[curM], (top.y === curY && top.m === curM) ? 'hot' : '');
-    stat(left.length, left.length === 1 ? 'show nog dit seizoen' : 'shows nog dit seizoen');
-    if (nextMonthN) {
-      var isTop = top.y === nextMo.getFullYear() && top.m === nextMo.getMonth();
-      stat(nextMonthN, 'shows in ' + MON_LONG[nextMo.getMonth()] + (isTop ? ' · onze drukste maand 🔥' : ''), 'wide' + (isTop ? ' hot' : ''));
-    }
-    // aftellen naar de laatste show van het kalenderjaar (of van het seizoen)
-    var endYear = left.filter(function (s) { return parse(s.datum).getFullYear() === curY; });
-    var last = endYear.length ? endYear[endYear.length - 1] : left[left.length - 1];
-    if (last) {
-      var dl = diff(last.datum);
-      var w = stat(dl === 0 ? 'vandaag' : dl, '', 'wide');
-      w.querySelector('.lbl').textContent = (dl === 0 ? '' : (dl === 1 ? 'dag tot ' : 'dagen tot ')) + 'de laatste show van ' + (endYear.length ? curY : 'het seizoen') + ': ' + last.titel + ' (' + short(last.datum) + ')';
-    }
-
-    var ch = document.getElementById('season-chart');
-    ch.setAttribute('aria-label', 'Aantal shows per maand: ' + months.map(function (m) { return MONTHS_SHORT[m.m] + ' ' + m.n; }).join(', '));
-    months.forEach(function (mo) {
-      var past = mo.y < curY || (mo.y === curY && mo.m < curM), cur = mo.y === curY && mo.m === curM;
-      var b = el('div', 'bar' + (past ? ' past' : '') + (cur ? ' cur' : '') + (mo === top && !past ? ' top' : ''));
-      b.appendChild(el('span', 'n', (mo === top ? '🔥 ' : '') + mo.n));
-      var bb = el('span', 'b'); bb.style.height = Math.max(4, Math.round(64 * mo.n / (max || 1))) + 'px'; b.appendChild(bb);
-      b.appendChild(el('span', 'm', MONTHS_SHORT[mo.m]));
-      ch.appendChild(b);
+    function stat(num, lbl, cls) { var b = el('div', 'stat' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'num', String(num))); b.appendChild(el('span', 'lbl', lbl)); st.appendChild(b); }
+    stat(done.length, 'achter de rug ✓');
+    stat(todo.length, 'nog te gaan', 'hot');
+    /* één bolletje per show: gevuld = gedaan, oranje = vandaag, leeg = nog te gaan */
+    var ch = document.getElementById('season-chart'); ch.className = 'month-dots';
+    ch.setAttribute('aria-label', done.length + ' van de ' + month.length + ' shows deze maand gespeeld');
+    month.forEach(function (s) {
+      var dd = diff(s.datum), d = parse(s.datum);
+      var dot = el('span', 'mdot' + (dd < 0 ? ' done' : dd === 0 ? ' today' : ''));
+      dot.appendChild(el('b', null, String(d.getDate())));
+      dot.title = s.titel + ' · ' + WK[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ' + s.uur;
+      ch.appendChild(dot);
     });
     document.getElementById('seizoen').hidden = false;
   })();
