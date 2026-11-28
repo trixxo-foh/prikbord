@@ -299,6 +299,39 @@ details[open] > summary { background:var(--hover); }
 .mdot.done b { color:#fff; }
 .mdot.today { background:var(--show); border-color:var(--show); box-shadow:0 0 0 4px color-mix(in srgb, var(--show) 22%, transparent); }
 .mdot.today b { color:#fff; }
+/* meldingen als compacte kaartjes (28/11) */
+.m-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:10px; }
+.m-card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.m-card-hd { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.m-card-hd b { color:var(--ink); }
+.m-card-hd span { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.m-card p { margin:0; font-size:14px; }
+.m-k { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.m-card .m-sol .m-k { color:var(--planning); }
+.m-card .m-sol.open .m-k { color:var(--warn); }
+.m-more { margin-top:10px; }
+.m-more > summary { cursor:pointer; font-weight:650; color:var(--muted); padding:4px 2px; }
+.m-more[open] > summary { margin-bottom:8px; }
+
+/* rustiger kleurgebruik (28/11): sterke kleur enkel voor de show van vandaag, het aftelblok en NIEUWS */
+.upcoming .nd { background:var(--soft); color:var(--muted); }
+#seizoen.season-card { background:var(--card); border:1px solid var(--border); }
+#seizoen .stat.hot { background:#fff; }
+#seizoen .stat.hot .num { color:var(--show); }
+#seizoen .stat.hot .lbl { color:var(--muted); }
+#meldingen { background:var(--card); border:1px solid var(--border); }
+.card.tint-show { background:var(--card); border:1px solid var(--border); }
+.crew-m.lead { background:#fff; }
+
+/* komende shows kleiner (28/11) */
+.upcoming .next { gap:6px; }
+.upcoming .nrow { padding:4px 8px 4px 4px; grid-template-columns:32px minmax(0, 1fr); gap:8px; border-radius:10px; }
+.upcoming .nd { width:32px; height:32px; font-size:8.5px; border-radius:8px; }
+.upcoming .nd b { font-size:13px; }
+.upcoming .nt { font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.upcoming .ns { font-size:11px; }
+.hero-row .countdown { align-self:flex-start; }
+
 .bday { display:inline-block; margin-bottom:8px; background:linear-gradient(90deg, #fde7ef, #fff4d6); color:#a8325a; font-weight:700; border-radius:999px; padding:6px 14px; font-size:14px; }
 
 /* seizoenstintje: streepje onder de menubalk + label in de kop */
@@ -366,10 +399,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
 
   <section class="card" id="meldingen" aria-labelledby="h-meld">
     <div class="card-head"><h2 id="h-meld"><span class="hico" aria-hidden="true">📝</span>Meldingen</h2><span class="count" id="meld-count"></span></div>
-    <div class="m-table" role="table" aria-label="Meldingen">
-      <div class="m-row m-headrow" role="row"><span role="columnheader">Door wie</span><span role="columnheader">Wat is het probleem</span><span role="columnheader">Oplossing</span></div>
-      <div id="m-rows" role="rowgroup"></div>
-    </div>
+    <div class="m-cards" id="m-rows"></div>
+    <details class="m-more" id="m-more" hidden><summary id="m-more-sum">Alle meldingen</summary><div class="m-cards" id="m-rows-old"></div></details>
   </section>
 
 </main>
@@ -903,21 +934,23 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   var meldingen = (data.meldingen || []).slice().sort(function (a, b) { return a.datum < b.datum ? 1 : -1; });
   var mr = document.getElementById('m-rows');
   document.getElementById('meld-count').textContent = meldingen.length + (meldingen.length === 1 ? ' melding' : ' meldingen');
-  if (!meldingen.length) mr.appendChild(el('p', 'empty', 'Nog geen meldingen.'));
-  meldingen.forEach(function (m) {
-    var r = el('div', 'm-row'); r.setAttribute('role', 'row');
-    var who = el('div', 'm-who'); who.setAttribute('role', 'cell');
-    who.appendChild(el('b', null, m.door || 'onbekend')); who.appendChild(el('span', null, long(parse(m.datum))));
-    var pb = el('div'); pb.setAttribute('role', 'cell'); pb.appendChild(el('span', 'm-lbl', 'Probleem')); pb.appendChild(el('span', null, m.probleem));
-    var sl = el('div', 'm-sol' + (m.oplossing ? '' : ' open')); sl.setAttribute('role', 'cell');
-    sl.appendChild(el('span', 'm-lbl', 'Oplossing')); sl.appendChild(el('span', null, m.oplossing || 'Nog geen oplossing.'));
+  if (!meldingen.length) mr.appendChild(el('p', 'empty', 'Nog geen meldingen. Iets gebeurd of een idee? Klik op "+ Iets melden".'));
+  // compacte kaartjes: de laatste 3 zichtbaar, de rest onder "Alle meldingen"
+  var mOld = document.getElementById('m-rows-old');
+  meldingen.forEach(function (m, idx) {
+    var c = el('article', 'm-card');
+    var hd = el('div', 'm-card-hd'); hd.appendChild(el('b', null, m.door || 'onbekend')); hd.appendChild(el('span', null, short(m.datum)));
+    c.appendChild(hd);
+    var pb = el('p', 'm-prob'); pb.appendChild(el('span', 'm-k', 'Probleem')); pb.appendChild(document.createTextNode(m.probleem)); c.appendChild(pb);
+    var sl = el('p', 'm-sol' + (m.oplossing ? '' : ' open')); sl.appendChild(el('span', 'm-k', m.oplossing ? '✓ Oplossing' : 'Oplossing')); sl.appendChild(document.createTextNode(m.oplossing || 'Nog geen oplossing.')); c.appendChild(sl);
     if (m.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(m.foto)) {
       var a = el('a'); a.href = m.foto; a.target = '_blank'; a.rel = 'noopener';
       var img = el('img', 'm-foto'); img.src = m.foto; img.alt = m.fotoAlt || 'Foto bij de melding'; img.loading = 'lazy';
-      a.appendChild(img); sl.appendChild(a);
+      a.appendChild(img); c.appendChild(a);
     }
-    r.appendChild(who); r.appendChild(pb); r.appendChild(sl); mr.appendChild(r);
+    (idx < 3 ? mr : mOld).appendChild(c);
   });
+  if (meldingen.length > 3) { document.getElementById('m-more').hidden = false; document.getElementById('m-more-sum').textContent = 'Alle meldingen (' + meldingen.length + ')'; }
 
   /* ---------- verjaardagen van het team ("dag": "dd-mm") ---------- */
   (function birthdays() {
