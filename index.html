@@ -764,8 +764,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     document.getElementById('season-sub').textContent = month.length + (month.length === 1 ? ' show' : ' shows') + ' deze maand';
     var st = document.getElementById('season-stats');
     function stat(num, lbl, cls) { var b = el('div', 'stat' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'num', String(num))); b.appendChild(el('span', 'lbl', lbl)); st.appendChild(b); }
-    stat(done.length, 'achter de rug ✓');
-    stat(todo.length, 'nog te gaan', 'hot');
+    stat(done.length, (done.length === 1 ? 'show' : 'shows') + ' achter de rug ✓');
+    stat(todo.length, (todo.length === 1 ? 'show' : 'shows') + ' nog te gaan', 'hot');
     /* één bolletje per show: gevuld = gedaan, oranje = vandaag, leeg = nog te gaan */
     var ch = document.getElementById('season-chart'); ch.className = 'month-dots';
     ch.setAttribute('aria-label', done.length + ' van de ' + month.length + ' shows deze maand gespeeld');
