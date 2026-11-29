@@ -288,6 +288,10 @@ details[open] > summary { background:var(--hover); }
 /* snelkoppelingen hebben op de gsm geen nut (Anniek, 28/11) */
 @media (max-width:700px) { #links { display:none; } }
 .countdown[hidden] { display:none !important; }
+.cd-zv { width:auto; flex-basis:100%; margin-top:8px; display:block; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:7px 12px; font-size:14px; font-weight:700; text-decoration:none; }
+a.cd-zv:hover { background:rgba(255,255,255,.24); }
+.hero-row .countdown { max-width:360px; }
+@media (max-width:700px) { .cd-zv { display:none !important; } }
 /* knoppen productiefiche en zaalverslag zijn voor de kassa-pc, niet voor de gsm (Anniek, 28/11) */
 @media (max-width:700px) { .pf-row { display:none !important; } }#seizoen .stat.visitors { background:color-mix(in srgb, var(--planning) 10%, #fff); }
 #seizoen .stat.visitors .num { font-size:22px; color:var(--planning); }
@@ -689,6 +693,11 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         if (!moments(last).length) { box.hidden = true; return; }
         box.appendChild(el('span', 'cd-time', 'Show gedaan!'));
         box.appendChild(el('span', 'cd-next', 'Dankjewel voor ' + (last.uur >= '18:00' ? 'vanavond' : 'vandaag') + ' 💚'));
+        /* herinnering zaalverslag na de show (Anniek, 29/11): klikbaar, opent dezelfde ingevulde mail als de groene knop */
+        var zvb = document.querySelector('.zv-btn');
+        var zr = el(zvb ? 'a' : 'span', 'cd-zv', '📨 Nog even: zaalverslag doorsturen' + (zvb ? ' ↗' : ''));
+        if (zvb) { zr.href = zvb.href; zr.target = '_blank'; zr.rel = 'noopener'; }
+        box.appendChild(zr);
         box.hidden = false; return;
       }
       box.appendChild(el('span', 'cd-label', cur.label + (list.length > 1 ? ' (' + s.uur + ')' : '')));
@@ -697,7 +706,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       box.appendChild(el('span', 'cd-next', 'om ' + hhmm(cur.t) + (cur.label.indexOf('Deuren') === 0 ? ' · 1 uur voor aanvang' : '') + (nxt ? ' · daarna ' + nxt.naam + ' om ' + hhmm(nxt.t) : '')));
       box.hidden = false;
     }
-    tick(); setInterval(tick, 30000);
+    tick(); setInterval(tick, 30000); setTimeout(tick, 2500); /* 2e keer na het laden van de zaalverslag-knop */
   }
 
   /* ---------- show van vandaag / volgende ---------- */
