@@ -287,6 +287,7 @@ details[open] > summary { background:var(--hover); }
 @media (max-width:700px) { .hero-visitors { display:none; } }
 /* snelkoppelingen hebben op de gsm geen nut (Anniek, 28/11) */
 @media (max-width:700px) { #links { display:none; } }
+.countdown[hidden] { display:none !important; }
 /* knoppen productiefiche en zaalverslag zijn voor de kassa-pc, niet voor de gsm (Anniek, 28/11) */
 @media (max-width:700px) { .pf-row { display:none !important; } }#seizoen .stat.visitors { background:color-mix(in srgb, var(--planning) 10%, #fff); }
 #seizoen .stat.visitors .num { font-size:22px; color:var(--planning); }
@@ -751,6 +752,12 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var dd = diff(focus[0].datum);
     ht.textContent = 'Geen show vandaag';
     hs.textContent = 'Volgende: ' + focus[0].titel + ', ' + (dd === 1 ? 'morgen' : long(parse(focus[0].datum))) + '.';
+    /* dagen zonder show: het aftelblok telt af naar de volgende show (Anniek, 29/11) */
+    var cdb = document.getElementById('countdown'); cdb.textContent = '';
+    cdb.appendChild(el('span', 'cd-label', 'Volgende show'));
+    cdb.appendChild(el('span', 'cd-time', dd === 1 ? 'morgen' : 'over ' + dd + ' dagen'));
+    cdb.appendChild(el('span', 'cd-next', WK[parse(focus[0].datum).getDay()] + ' ' + short(focus[0].datum) + (focus[0].uur ? ' · ' + focus[0].uur : '')));
+    cdb.hidden = false;
   } else {
     ht.textContent = 'Geen show gepland';
     hs.textContent = 'Er staan geen komende shows in het overzicht.';
