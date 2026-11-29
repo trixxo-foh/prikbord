@@ -291,6 +291,11 @@ details[open] > summary { background:var(--hover); }
 .cd-zv { width:auto; flex-basis:100%; margin-top:8px; display:block; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:7px 12px; font-size:14px; font-weight:700; text-decoration:none; }
 a.cd-zv:hover { background:rgba(255,255,255,.24); }
 .hero-row .countdown { max-width:360px; }
+.cd-zv.ok { background:rgba(27,154,120,.35); }
+.cd-zv-q { flex-basis:100%; display:flex; align-items:center; gap:10px; margin-top:6px; font-size:13.5px; }
+.cd-zv-ja { border:0; border-radius:999px; padding:5px 14px; font-weight:700; background:var(--planning); color:#fff; cursor:pointer; }
+.cd-zv-ja:hover { background:#157f63; }
+@media (max-width:700px) { .cd-zv-q { display:none !important; } }
 @media (max-width:700px) { .cd-zv { display:none !important; } }
 /* knoppen productiefiche en zaalverslag zijn voor de kassa-pc, niet voor de gsm (Anniek, 28/11) */
 @media (max-width:700px) { .pf-row { display:none !important; } }#seizoen .stat.visitors { background:color-mix(in srgb, var(--planning) 10%, #fff); }
@@ -682,6 +687,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     return h ? h + 'u ' + (mm < 10 ? '0' : '') + mm + ' min' : mm + ' min';
   }
   function hhmm(d) { return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function zvGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function zvSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function startCountdown(list) {
     var box = document.getElementById('countdown');
     function tick() {
@@ -694,10 +701,22 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         box.appendChild(el('span', 'cd-time', 'Show gedaan!'));
         box.appendChild(el('span', 'cd-next', 'Dankjewel voor ' + (last.uur >= '18:00' ? 'vanavond' : 'vandaag') + ' 💚'));
         /* herinnering zaalverslag na de show (Anniek, 29/11): klikbaar, opent dezelfde ingevulde mail als de groene knop */
-        var zvb = document.querySelector('.zv-btn');
-        var zr = el(zvb ? 'a' : 'span', 'cd-zv', '📨 Nog even: zaalverslag doorsturen' + (zvb ? ' ↗' : ''));
-        if (zvb) { zr.href = zvb.href; zr.target = '_blank'; zr.rel = 'noopener'; }
-        box.appendChild(zr);
+        /* status op deze pc (Anniek, 29/11): klik op de knop → "Verstuurd?" → Ja → bedankje. Enkel in deze browser bewaard. */
+        var zvKey = 'zaalverslag-' + last.datum, zvSt = zvGet(zvKey);
+        if (zvSt === 'verstuurd') {
+          box.appendChild(el('span', 'cd-zv ok', '✅ Zaalverslag verstuurd, merci!'));
+        } else {
+          var zvb = document.querySelector('.zv-btn');
+          var zr = el(zvb ? 'a' : 'span', 'cd-zv', '📨 Nog even: zaalverslag doorsturen' + (zvb ? ' ↗' : ''));
+          if (zvb) { zr.href = zvb.href; zr.target = '_blank'; zr.rel = 'noopener'; zr.addEventListener('click', function () { zvSet(zvKey, 'geopend'); setTimeout(tick, 300); }); }
+          box.appendChild(zr);
+          if (zvSt === 'geopend') {
+            var q = el('span', 'cd-zv-q'); q.appendChild(el('span', null, 'Verstuurd?'));
+            var ja = el('button', 'cd-zv-ja', 'Ja ✓'); ja.type = 'button';
+            ja.addEventListener('click', function () { zvSet(zvKey, 'verstuurd'); tick(); });
+            q.appendChild(ja); box.appendChild(q);
+          }
+        }
         box.hidden = false; return;
       }
       box.appendChild(el('span', 'cd-label', cur.label + (list.length > 1 ? ' (' + s.uur + ')' : '')));
@@ -1072,6 +1091,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
           g.target = '_blank'; g.rel = 'noopener';
           g.appendChild(el('span', null, '📨')); g.appendChild(el('span', null, 'Zaalverslag doorsturen')); g.appendChild(el('span', 'ext', '↗'));
           g.title = 'Opent Gmail met een ingevulde mail aan Anniek en Kurt.';
+          (function (k) { g.addEventListener('click', function () { if (zvGet(k) !== 'verstuurd') zvSet(k, 'geopend'); }); })('zaalverslag-' + x.s.datum);
           row.appendChild(g);
         }
         x.main.appendChild(row);
