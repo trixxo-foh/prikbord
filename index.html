@@ -725,8 +725,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var th = season(now); if (!th) return;
     document.getElementById('brand-mark').textContent = th.icon;
     var bar = document.querySelector('.topbar'), st = el('div', 'season-stripe'); st.style.setProperty('--stripe', th.stripe); bar.appendChild(st);
-    var tg = el('span', 'season-tag', th.tag + ' ' + th.icon); tg.style.setProperty('--season-fg', th.fg); tg.style.setProperty('--season-bg', th.bg);
-    document.getElementById('eyebrow').appendChild(tg);
+    /* geen tekstlabel meer bij de datum (Anniek, 29/11): enkel streepje + icoontje; de tekst staat als tooltip op het icoontje */
+    document.getElementById('brand-mark').title = th.tag;
     if (th.snow && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var box = el('div', 'flakes'); box.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < 16; i++) { var f = el('span', 'flake', '❄'); f.style.left = (Math.random() * 100) + '%'; f.style.fontSize = (10 + Math.random() * 10) + 'px'; f.style.animationDuration = (14 + Math.random() * 14) + 's'; f.style.animationDelay = (-Math.random() * 28) + 's'; box.appendChild(f); }
