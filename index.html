@@ -737,6 +737,12 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   if (vandaag.length) {
     ht.textContent = greeting(vandaag[0]);
     hs.textContent = (vandaag.length > 1 ? vandaag.length + ' voorstellingen vandaag, eerste om ' + vandaag[0].uur : vandaag[0].titel + ' · ' + vandaag[0].uur) + '. Kijk even bij NIEUWS wat er veranderd is.';
+    /* lanceringsdag van het prikbord (Anniek, 29/11/2026): eenmalige welkomstgroet */
+    if (vandaag[0].datum === '2026-11-29') {
+      var lf = (vandaag[0].foh || '').trim(), lk2 = (vandaag[0].kassa || '').trim();
+      ht.textContent = 'Welkom op ons nieuwe prikbord! 🎉';
+      hs.textContent = (lf && lk2 ? 'Vandaag van dienst: ' + lf + ' (FOH) en ' + lk2 + ' (kassa). ' : '') + 'Fijne shift met de ' + vandaag[0].titel + '!';
+    }
     startCountdown(vandaag);
   } else if (focus.length) {
     var dd = diff(focus[0].datum);
