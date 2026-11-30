@@ -309,6 +309,7 @@ a.cd-zv:hover { background:rgba(255,255,255,.24); }
 .rx-cancel { margin-top:12px; background:none; border:0; color:var(--muted); cursor:pointer; text-decoration:underline; padding:4px 0; }
 .rx-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; box-shadow:var(--shadow); max-width:calc(100% - 32px); }
 .rx-me { margin-left:auto; background:none; border:0; color:#fff; opacity:.9; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:0; }
+.n-wat .n-new { display:inline-block; vertical-align:2px; margin-left:4px; font-size:10.5px; letter-spacing:.06em; color:var(--ink); }
 .cd-zv.ok { background:rgba(27,154,120,.35); }
 .cd-zv-q { flex-basis:100%; display:flex; align-items:center; gap:10px; margin-top:6px; font-size:13.5px; }
 .cd-zv-ja { border:0; border-radius:999px; padding:5px 14px; font-weight:700; background:var(--planning); color:#fff; cursor:pointer; }
@@ -1020,7 +1021,10 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var who = el('div', 'm-who'); who.setAttribute('role', 'cell');
     who.appendChild(el('b', null, short(it.datum))); if (it.door) who.appendChild(el('span', null, 'door ' + it.door));
     var wat = el('div', 'n-wat'); wat.setAttribute('role', 'cell');
-    wat.appendChild(el('b', null, it.titel)); if (it.kort) wat.appendChild(el('span', null, it.kort));
+    var tt = el('b', null, it.titel);
+    /* label NIEUW de eerste 3 dagen (dag 0, 1 en 2) na het bericht (Anniek, 30/11) */
+    if (-diff(it.datum) <= 2) { tt.appendChild(document.createTextNode(' ')); tt.appendChild(el('span', 'badge new n-new', 'NIEUW')); }
+    wat.appendChild(tt); if (it.kort) wat.appendChild(el('span', null, it.kort));
     var rxb = el('div', 'rx'); rxb.setAttribute('data-id', it.id); wat.appendChild(rxb);
     var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Meer info'));
     var ul = el('ul'); (it.punten || []).forEach(function (p) { ul.appendChild(el('li', null, p)); }); doe.appendChild(ul);
