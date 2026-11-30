@@ -309,7 +309,14 @@ a.cd-zv:hover { background:rgba(255,255,255,.24); }
 .rx-cancel { margin-top:12px; background:none; border:0; color:var(--muted); cursor:pointer; text-decoration:underline; padding:4px 0; }
 .rx-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; box-shadow:var(--shadow); max-width:calc(100% - 32px); }
 .rx-me { margin-left:auto; background:none; border:0; color:#fff; opacity:.9; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:0; }
-.n-wat .n-new { display:inline-block; vertical-align:2px; margin-left:4px; font-size:10.5px; letter-spacing:.06em; color:var(--ink); }
+.bday.month-thanks { background:linear-gradient(90deg, color-mix(in srgb, var(--planning) 16%, #fff), #fff6e0); color:#14705a; }
+.n-row.n-unread .n-wat > b::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--accent); margin-right:7px; vertical-align:2px; }
+.rx-unread { font-size:12px; font-weight:700; color:var(--accent); align-self:center; }
+.rx-all { font-size:12.5px; font-weight:700; color:var(--planning); align-self:center; margin-left:2px; }
+.n-wat .n-new { display:inline-block; position:relative; overflow:hidden; vertical-align:2px; margin-left:6px; font-size:11px; letter-spacing:.06em; color:#fff; background:linear-gradient(90deg, var(--accent), #f2a705); padding:2px 9px; border-radius:999px; box-shadow:0 2px 6px rgba(180,87,43,.3); }
+.n-wat .n-new::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); transform:skewX(-20deg); animation:nShine 3.2s ease-in-out infinite; }
+@keyframes nShine { 0%, 55% { left:-60%; } 100% { left:130%; } }
+@media (prefers-reduced-motion: reduce) { .n-wat .n-new::after { display:none; } }
 .cd-zv.ok { background:rgba(27,154,120,.35); }
 .cd-zv-q { flex-basis:100%; display:flex; align-items:center; gap:10px; margin-top:6px; font-size:13.5px; }
 .cd-zv-ja { border:0; border-radius:999px; padding:5px 14px; font-weight:700; background:var(--planning); color:#fff; cursor:pointer; }
@@ -1023,7 +1030,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var wat = el('div', 'n-wat'); wat.setAttribute('role', 'cell');
     var tt = el('b', null, it.titel);
     /* label NIEUW de eerste 3 dagen (dag 0, 1 en 2) na het bericht (Anniek, 30/11) */
-    if (-diff(it.datum) <= 2) { tt.appendChild(document.createTextNode(' ')); tt.appendChild(el('span', 'badge new n-new', 'NIEUW')); }
+    if (-diff(it.datum) <= 2) { tt.appendChild(document.createTextNode(' ')); tt.appendChild(el('span', 'badge new n-new', '✨ NIEUW')); }
     wat.appendChild(tt); if (it.kort) wat.appendChild(el('span', null, it.kort));
     var rxb = el('div', 'rx'); rxb.setAttribute('data-id', it.id); wat.appendChild(rxb);
     var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Meer info'));
@@ -1065,6 +1072,13 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
           btn.addEventListener('click', function () { kies(function (naam) { stuur(id, x[0], naam); }); });
           b.appendChild(btn);
         });
+        /* iedereen reageerde: klein feestje, zonder namen (30/11) */
+        var tot = 0; for (var k in t) tot += t[k] || 0;
+        if (namen.length && tot >= namen.length) b.appendChild(el('span', 'rx-all', '🎉 Iedereen heeft het gelezen!'));
+        /* gsm: nog niet gereageerd = nog niet gelezen (30/11) */
+        var ongelezen = mobiel && state.geladen && !!mijnNaam() && !state.mijn[id];
+        var rij = b.closest ? b.closest('.n-row') : null; if (rij) rij.classList.toggle('n-unread', ongelezen);
+        if (ongelezen) b.appendChild(el('span', 'rx-unread', 'Nog niet gelezen'));
       });
     }
     function meLabel() {
@@ -1098,7 +1112,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (!d || !d.ok) { toast('Dat lukte niet, probeer het later opnieuw.'); return; }
-          state.tellers = d.tellers || {}; var weg = !(d.mijn || {})[id];
+          state.geladen = true; state.tellers = d.tellers || {}; var weg = !(d.mijn || {})[id];
           state.mijn = mobiel ? (d.mijn || {}) : {};
           draw(); toast(weg ? 'Reactie weggehaald' : 'Merci ' + naam + '! 💚');
         })
@@ -1108,7 +1122,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       var n = mijnNaam();
       fetch(url + '?a=list' + (n ? '&naam=' + encodeURIComponent(n) : ''), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok) { state.tellers = d.tellers || {}; state.mijn = mobiel ? (d.mijn || {}) : {}; draw(); } })
+        .then(function (d) { if (d && d.ok) { state.geladen = true; state.tellers = d.tellers || {}; state.mijn = mobiel ? (d.mijn || {}) : {}; draw(); } })
         .catch(function () {});
     }
     draw(); meLabel(); laad();
@@ -1150,6 +1164,17 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     });
     if (!lines.length) return;
     var b = el('div', 'bday', lines.join('   '));
+    var ey = document.getElementById('eyebrow'); ey.parentNode.insertBefore(b, ey);
+  })();
+
+  /* ---------- maandbedankje: de eerste 3 dagen van de maand, enkel het maandtotaal (Anniek, 30/11) ---------- */
+  (function maandBedankje() {
+    if (now.getDate() > 3) return;
+    var pm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    var key = pm.getFullYear() + '-' + (pm.getMonth() < 9 ? '0' : '') + (pm.getMonth() + 1);
+    var mb = (sd.maandBezoekers || {})[key]; if (!mb) return;
+    var n = Math.max(mb.gehad || 0, mb.totaal || 0); if (!n) return;
+    var b = el('div', 'bday month-thanks', '💚 In ' + MONTHS[pm.getMonth()] + ' verwelkomden jullie ' + n.toLocaleString('nl-BE') + ' bezoekers' + (mb.shows ? ' in ' + mb.shows + ' shows' : '') + '. Merci!');
     var ey = document.getElementById('eyebrow'); ey.parentNode.insertBefore(b, ey);
   })();
 
