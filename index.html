@@ -1272,7 +1272,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   (function pfLinks() {
     /* Productiefiche van vandaag (Anniek, 28/11/2026):
        - staat er in het lijstje PF-links een Drive-link voor vandaag, dan opent de knop die link;
-       - anders zoekt de knop in Gmail (trixxotheater) de mail met de echte Excel van vandaag (bijlage met de datum in de naam). */
+       - anders zoekt de knop in Google Drive (sinds 4/12; vroeger in Gmail). */
     var url = data.pfLijstCsv || '';
     var tm = window.__ticketMains || [];
     var todayItems = tm.filter(function (x) { return diff(x.s.datum) === 0; });
@@ -1296,17 +1296,19 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       if ((m = /^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/.exec(v))) { var y = !m[3] ? String(now.getFullYear()) : m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
       return '';
     }
-    function gmailSearch(s) {
-      var d = parse(s.datum), dd = ('0' + d.getDate()).slice(-2), mm = ('0' + (d.getMonth() + 1)).slice(-2);
-      var q = 'has:attachment {' + d.getFullYear() + '.' + mm + '.' + dd + ' "' + d.getDate() + '/' + (d.getMonth() + 1) + '" "' + dd + '-' + mm + '" "' + dd + '/' + mm + '"}';
-      return 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(q);
+    /* 4/12/2026 (Anniek): de PF staat enkel nog op Google Drive (niet meer gemaild). Zonder link in PF-links zoekt de knop
+       in Drive op het eerste woord van de show + "TT" (bestandsnamen zijn bv. "PF Arnout ... - TT 2026.12.04"). */
+    function driveSearch(s) {
+      var woorden = String(s.titel || '').replace(/["'“”‘’,:.!?()]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 3; });
+      var q = (woorden[0] || s.titel || '') + ' TT';
+      return 'https://drive.google.com/drive/search?q=' + encodeURIComponent(q);
     }
     function render(links) {
       todayItems.forEach(function (x) {
         var lk = links[x.s.datum] || '';
-        var a = el('a', 'pf-btn'); a.href = lk || gmailSearch(x.s); a.target = '_blank'; a.rel = 'noopener';
+        var a = el('a', 'pf-btn'); a.href = lk || driveSearch(x.s); a.target = '_blank'; a.rel = 'noopener';
         a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche ' + x.s.titel)); a.appendChild(el('span', 'ext', '↗'));
-        a.title = lk ? 'Opent de productiefiche op Google Drive' : 'Zoekt in Gmail de mail met de productiefiche (Excel) van vandaag';
+        a.title = lk ? 'Opent de productiefiche op Google Drive' : 'Zoekt de productiefiche van vandaag in Google Drive';
         var row = el('div', 'pf-row'); row.appendChild(a);
         /* zaalverslag doorsturen: Gmail opent een ingevulde mail aan Anniek en Kurt */
         var aan = (data.zaalverslagAan || []).join(',');
