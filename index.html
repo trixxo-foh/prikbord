@@ -155,6 +155,15 @@ main.inner { padding-block:26px 48px; display:flex; flex-direction:column; gap:1
 .m-who b { display:block; font-weight:650; }
 .m-who span { font-size:12.5px; color:var(--muted); }
 .m-foto { display:block; margin-top:8px; width:min(100%, 340px); border-radius:10px; border:1px solid var(--border); }
+.n-doe.met-foto { display:flow-root; }
+@media (min-width:701px) {
+  .n-doe .n-foto-link { float:right; margin:2px 0 6px 14px; }
+  .n-doe .n-foto-link .m-foto { width:96px; margin-top:0; }
+}
+@media (max-width:700px) {
+  .n-doe.met-foto { display:flex; flex-direction:column; }
+  .n-doe .n-foto-link { order:9; }
+}
 .m-sol.open { color:var(--warn); font-style:italic; }
 .m-lbl { display:none; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
 @media (max-width:700px) {
@@ -1227,13 +1236,14 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     wat.appendChild(tt); if (it.kort) wat.appendChild(el('span', null, it.kort));
     var rxb = el('div', 'rx'); rxb.setAttribute('data-id', it.id); wat.appendChild(rxb);
     var doe = el('div', 'n-doe'); doe.setAttribute('role', 'cell'); doe.appendChild(el('span', 'm-lbl', 'Meer info'));
+    /* foto: op de pc klein rechts naast de tekst (klik = groot), op de gsm zoals voorheen onder de tekst (Anniek, 4/12/2026) */
+    if (it.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(it.foto)) {
+      var fa = el('a', 'n-foto-link'); fa.href = it.foto; fa.target = '_blank'; fa.rel = 'noopener'; fa.title = 'Klik om de foto groot te bekijken';
+      var fi = el('img', 'm-foto'); fi.src = it.foto; fi.alt = it.fotoAlt || 'Foto bij het bericht'; fi.loading = 'lazy';
+      fa.appendChild(fi); doe.appendChild(fa); doe.classList.add('met-foto');
+    }
     var ul = el('ul'); (it.punten || []).forEach(function (p) { ul.appendChild(el('li', null, p)); }); doe.appendChild(ul);
     if (it.vraag) doe.appendChild(el('p', 'n-vraag', it.vraag));
-    if (it.foto && /^[\w.-]+\.(webp|jpe?g|png)$/i.test(it.foto)) {
-      var fa = el('a'); fa.href = it.foto; fa.target = '_blank'; fa.rel = 'noopener';
-      var fi = el('img', 'm-foto'); fi.src = it.foto; fi.alt = it.fotoAlt || 'Foto bij het bericht'; fi.loading = 'lazy';
-      fa.appendChild(fi); doe.appendChild(fa);
-    }
     /* kassa-pc op een showdag: wat NIET nieuw is voor de ploeg, ingeklapt tot titel + korte uitleg (Anniek, 30/11) */
     if (!gsmScherm && crewToday.length && !isNieuw(it) && ((it.punten || []).length || it.foto || it.vraag)) {
       r.classList.add('n-fold');
