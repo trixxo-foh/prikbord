@@ -359,6 +359,8 @@ a.cd-zv:hover { background:rgba(255,255,255,.24); }
 .mp-fill { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--planning), color-mix(in srgb, var(--planning) 70%, #fff)); }
 .mp-cap { font-size:12.5px; font-weight:700; color:var(--muted); }
 .side-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+/* het vak van vandaag stopt onder de namen, geen lege witruimte (Anniek, 4/12/2026) */
+@media (min-width:901px) { .top-grid { align-items:start; } }
 /* december compacter (Anniek, 4/12/2026), zodat "Nieuw in verkoop" eronder past */
 .side-col #seizoen .card-head { margin-bottom:8px; }
 .side-col #seizoen .stat { padding:6px 12px; flex-direction:row; align-items:baseline; gap:8px; }
