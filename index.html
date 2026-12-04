@@ -104,7 +104,7 @@ main.inner { padding-block:26px 48px; display:flex; flex-direction:column; gap:1
 /* NIEUWS */
 .news-card { background:var(--card); border:2px solid var(--accent); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; }
 .news-head { background:var(--accent); color:#fff; padding:12px 22px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
-.news-head h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:.12em; }
+.news-head h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:.01em; }
 .news-sub { font-size:13px; opacity:.9; }
 .news-list { display:flex; flex-direction:column; }
 .news-item { padding:14px 22px; display:flex; flex-direction:column; gap:8px; }
@@ -395,6 +395,12 @@ a.cd-zv:hover { background:rgba(255,255,255,.24); }
 #seizoen .stat.hot .lbl { color:var(--muted); }
 #meldingen { background:var(--card); border:1px solid var(--border); }
 .card.tint-show { background:var(--card); border:1px solid var(--border); }
+/* meer contrast tussen de drie vakken (Anniek, 4/12/2026): vandaag = zacht perzik, maand = licht zand, net aangekondigd = karamel */
+.top-grid .card.tint-show { background:color-mix(in srgb, var(--show) 9%, #fff); border-color:color-mix(in srgb, var(--show) 28%, #fff); }
+.top-grid #seizoen.season-card { background:#f5e8d6; border-color:#e6d2b5; }
+.top-grid .verkoop-card { background:#e7cfb0; border-color:#d4b18a; }
+.top-grid .verkoop-card .count { color:#6b4a30; }
+.top-grid .verkoop-card .vk-row { box-shadow:0 1px 0 rgba(78,53,38,.08); }
 .crew-m.lead { background:#fff; }
 
 /* komende shows kleiner (28/11) */
@@ -451,7 +457,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       <div class="hero-row">
         <div class="countdown" id="countdown" hidden aria-live="polite"></div>
         <section class="upcoming" aria-labelledby="h-next">
-          <h2 id="h-next" class="up-title">Komende shows</h2>
+          <h2 id="h-next" class="up-title">Binnenkort op de planken 🎭</h2>
           <div class="next" id="next"></div>
         </section>
       </div>
@@ -481,12 +487,12 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   </div>
 
   <section class="news-card" id="new-card" aria-labelledby="h-new">
-    <div class="news-head"><h2 id="h-new">NIEUWS</h2></div>
+    <div class="news-head"><h2 id="h-new">📣 Vers van de pers</h2></div>
     <div id="new-rows" class="news-list"></div>
   </section>
 
   <section class="card" id="meldingen" aria-labelledby="h-meld">
-    <div class="card-head"><h2 id="h-meld"><span class="hico" aria-hidden="true">📝</span>Meldingen</h2><span class="count" id="meld-count"></span></div>
+    <div class="card-head"><h2 id="h-meld"><span class="hico" aria-hidden="true">👀</span>Gezien &amp; gemeld</h2><span class="count" id="meld-count"></span></div>
     <div class="m-cards" id="m-rows"></div>
     <details class="m-more" id="m-more" hidden><summary id="m-more-sum">Alle meldingen</summary><div class="m-cards" id="m-rows-old"></div></details>
   </section>
@@ -872,7 +878,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   var ht = document.getElementById('hero-title'), hs = document.getElementById('hero-sub');
   if (vandaag.length) {
     ht.textContent = greeting(vandaag[0]);
-    hs.textContent = (vandaag.length > 1 ? vandaag.length + ' voorstellingen vandaag, eerste om ' + vandaag[0].uur : vandaag[0].titel + ' · ' + vandaag[0].uur) + '. Kijk even bij NIEUWS wat er veranderd is.';
+    hs.textContent = (vandaag.length > 1 ? vandaag.length + ' voorstellingen vandaag, eerste om ' + vandaag[0].uur : vandaag[0].titel + ' · ' + vandaag[0].uur) + '. Kijk even wat er vers van de pers is.';
     /* lanceringsdag van het prikbord (Anniek, 29/11/2026): eenmalige welkomstgroet */
     if (vandaag[0].datum === '2026-11-29') {
       var lf = (vandaag[0].foh || '').trim(), lk2 = (vandaag[0].kassa || '').trim();
@@ -902,7 +908,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     document.getElementById('show-head').textContent = 'Show';
     showBody.appendChild(el('p', 'noshow', 'Geen show in het overzicht.'));
   } else {
-    document.getElementById('show-head').textContent = vandaag.length ? 'Vandaag' : 'Volgende show';
+    document.getElementById('show-head').textContent = vandaag.length ? 'Vandaag in de spotlight' : 'Volgende in de spotlight';
     document.getElementById('show-date').textContent = long(parse(focus[0].datum));
     var timelines = []; var ticketMains = window.__ticketMains = [];
     focus.forEach(function (s, i) {
@@ -976,12 +982,18 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     if (!month.length) return;
     var done = month.filter(function (s) { return diff(s.datum) < 0; });
     var todo = month.filter(function (s) { return diff(s.datum) >= 0; });
-    document.getElementById('season-title').textContent = MONTHS[curM].charAt(0).toUpperCase() + MONTHS[curM].slice(1);
-    document.getElementById('season-sub').textContent = month.length + (month.length === 1 ? ' show' : ' shows') + ' deze maand';
+    /* speelse maandtitel (Anniek, 4/12/2026: "busy december" of zoiets) */
+    var MAANDTITEL = [['❄️', 'Frisse januari'], ['❤️', 'Februari vol liefde'], ['🌷', 'Maart roert zijn staart'], ['🌦️', 'April doet wat hij wil'], ['🌸', 'Mei, alles nieuw'], ['☀️', 'Zonnige juni'],
+      ['🏖️', 'Zomerse juli'], ['🔥', 'Augustus warmt op'], ['🎬', 'September: we zijn terug'], ['🍂', 'Gezellige oktober'], ['🍁', 'Knusse november'], ['🎄', 'Busy december']];
+    var mt = MAANDTITEL[curM];
+    if (month.length <= 3) mt = [mt[0], 'Rustige ' + MONTHS[curM]];
+    document.getElementById('season-title').textContent = mt[1];
+    var shico = document.querySelector('#h-seizoen .hico'); if (shico) shico.textContent = mt[0];
+    document.getElementById('season-sub').textContent = month.length + (month.length === 1 ? ' show' : ' shows') + ' op de teller';
     var st = document.getElementById('season-stats');
     function stat(num, lbl, cls) { var b = el('div', 'stat' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'num', String(num))); b.appendChild(el('span', 'lbl', lbl)); st.appendChild(b); }
     stat(done.length, (done.length === 1 ? 'show' : 'shows') + ' achter de rug ✓');
-    stat(todo.length, (todo.length === 1 ? 'show' : 'shows') + ' nog te gaan', 'hot');
+    stat(todo.length, (todo.length === 1 ? 'show' : 'shows') + ' nog te gaan 💪', 'hot');
     /* bezoekers deze maand (enkel het maandtotaal van de verkochte tickets): rechtsboven in de kop */
     var mk = curY + '-' + (curM < 9 ? '0' : '') + (curM + 1);
     var mb = (sd.maandBezoekers || {})[mk];
