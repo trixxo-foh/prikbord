@@ -289,7 +289,7 @@ details[open] > summary { background:var(--hover); }
 @media (max-width:700px) { #links { display:none; } }
 /* snelkoppelingen op één rij, allemaal even breed (Anniek, 4/12, na de Teams-chat-knop) */
 @media (min-width:1000px) {
-  #links { display:grid; grid-auto-flow:column; grid-template-columns:auto; grid-auto-columns:minmax(0, 1fr); gap:8px; }
+  #links { display:grid; grid-auto-flow:column; grid-template-columns:auto; grid-auto-columns:auto; gap:8px; }
   #links .link { justify-content:center; padding:8px 10px; min-width:0; }
   #links .link > span:not(.ext) { white-space:nowrap; }
   #links .link > span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; }
