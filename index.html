@@ -287,6 +287,14 @@ details[open] > summary { background:var(--hover); }
 @media (max-width:700px) { .hero-visitors { display:none; } }
 /* snelkoppelingen hebben op de gsm geen nut (Anniek, 28/11) */
 @media (max-width:700px) { #links { display:none; } }
+/* snelkoppelingen op één rij, allemaal even breed (Anniek, 4/12, na de Teams-chat-knop) */
+@media (min-width:1000px) {
+  #links { display:grid; grid-auto-flow:column; grid-template-columns:auto; grid-auto-columns:minmax(0, 1fr); gap:8px; }
+  #links .link { justify-content:center; padding:8px 10px; min-width:0; }
+  #links .link > span:not(.ext) { white-space:nowrap; }
+  #links .link > span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; }
+  #links .link .ext { display:none; }
+}
 .countdown[hidden] { display:none !important; }
 .cd-zv { width:auto; flex-basis:100%; margin-top:8px; display:block; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:7px 12px; font-size:14px; font-weight:700; text-decoration:none; }
 a.cd-zv:hover { background:rgba(255,255,255,.24); }
