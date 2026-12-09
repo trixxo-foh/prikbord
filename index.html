@@ -815,7 +815,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       f + ' en ' + k + ' aan zet. Let\'s go! 🚀',
       'De zaal is van jullie, ' + f + ' en ' + k + ' 💚',
       'Lichten aan, ' + f + ' en ' + k + '! 💡',
-      'Topduo in huis: ' + f + ' en ' + k + ' 🙌'
+      'Topduo in huis: ' + f + ' en ' + k + ' 🙌',
+      f + ' en ' + k + ', de zaal wacht op jullie ✨'
     ] : duo ? [
       'Daar is ' + duo + '! 🎉',
       'Doek op voor ' + duo + ' 🎭',
@@ -826,6 +827,9 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       groet + '! Klaar voor de show? 🎤',
       'Lichten aan, de show kan beginnen! 💡'
     ];
+    /* door Anniek gekozen zin voor een bepaalde dag (index in de lijst hierboven) */
+    var VAST = { '2026-12-10': 8 };
+    if (f && k && VAST[s.datum] != null) return lines[VAST[s.datum]];
     var seed = 0, key = s.datum + s.titel;
     for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
     return lines[seed % lines.length];
