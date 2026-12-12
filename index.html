@@ -861,8 +861,12 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       'Lichten aan, de show kan beginnen! 💡'
     ];
     /* door Anniek gekozen zin voor een bepaalde dag (index in de lijst hierboven) */
-    var VAST = { '2026-12-10': 8 };
-    if (f && k && VAST[s.datum] != null) return lines[VAST[s.datum]];
+    /* getal = zin uit de lijst; tekst = eigen zin met {f} (FOH) en {k} (kassa) */
+    var VAST = { '2026-12-10': 8, '2026-12-12': 'Thank you for the music, {f} en {k}! 🎶' };
+    if (f && k && VAST[s.datum] != null) {
+      var v = VAST[s.datum];
+      return typeof v === 'number' ? lines[v] : v.replace('{f}', f).replace('{k}', k);
+    }
     var seed = 0, key = s.datum + s.titel;
     for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
     return lines[seed % lines.length];
