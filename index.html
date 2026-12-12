@@ -86,6 +86,8 @@ button.pf-btn { border:0; cursor:pointer; font:inherit; font-weight:700; }
 .zvta-show { border:1px solid var(--border); border-radius:12px; padding:8px 12px 12px; margin:0; display:flex; flex-direction:column; gap:10px; background:#fff9f0; }
 .zvta-show legend { font-weight:700; font-size:13px; color:#267223; padding:0 6px; }
 .zvta-tijden { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.zvta-twee { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.zvta input[type=number] { max-width:100%; }
 .zvta-chips { display:flex; flex-wrap:wrap; gap:6px; }
 .zvta-chip { border:1px solid var(--border); background:#fff; color:var(--text); border-radius:999px; padding:6px 14px; font:inherit; font-size:14px; cursor:pointer; }
 .zvta-chip.on { background:#8CC63F; border-color:#8CC63F; color:#161616; font-weight:700; }
@@ -1606,9 +1608,15 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       tijden.appendChild(veld(s.uur + '-start', 'Start', 'time', s.uur));
       tijden.appendChild(veld(s.uur + '-einde', 'Einde', 'time', ''));
       blok.appendChild(tijden);
+      /* scans t.o.v. verkochte tickets (Anniek, 12/12/2026) */
+      var scans = el('div', 'zvta-tijden zvta-twee');
+      scans.appendChild(veld(s.uur + '-scans', 'Gescand', 'number', ''));
+      scans.appendChild(veld(s.uur + '-verkocht', 'Verkochte tickets', 'number', ''));
+      blok.appendChild(scans);
       blok.appendChild(keuze(s.uur + '-instroom', 'Instroom', ['Vlot', 'Wat drukte', 'Problemen'], 'Wat liep er mis?'));
       form.appendChild(blok);
     });
+    form.appendChild(veld('lockers', 'Aantal verhuurde lockers (hele dag)', 'number', ''));
     form.appendChild(keuze('kassa', 'Kassa & scanning', ['Alles ok', 'Problemen'], 'Wat was er?'));
     form.appendChild(keuze('ehbo', 'Incidenten / EHBO', ['Geen', 'Ja'], 'Wat, wanneer, wie geholpen?'));
     form.appendChild(keuze('verloren', 'Verloren voorwerpen', ['Geen', 'Ja'], 'Wat en waar ligt het nu?'));
@@ -1622,8 +1630,11 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       lijst.forEach(function (s) {
         r.push('', 'Voorstelling ' + s.uur + ':');
         r.push('- Deuren open: ' + t(s.uur + '-deuren') + ' · start: ' + t(s.uur + '-start') + ' · einde: ' + t(s.uur + '-einde'));
+        var sc = parseInt(st[s.uur + '-scans'], 10), vk = parseInt(st[s.uur + '-verkocht'], 10);
+        r.push('- Scans: ' + (isNaN(sc) ? '-' : sc) + ' van ' + (isNaN(vk) ? '-' : vk) + ' verkochte tickets' + (!isNaN(sc) && vk > 0 ? ' (' + Math.round(sc / vk * 100) + '%)' : ''));
         r.push('- Instroom: ' + k(s.uur + '-instroom'));
       });
+      r.push('', 'Verhuurde lockers: ' + t('lockers'));
       r.push('', 'Kassa & scanning: ' + k('kassa'), 'Incidenten / EHBO: ' + k('ehbo'), 'Verloren voorwerpen: ' + k('verloren'));
       r.push('', 'Klachten of opmerkingen van bezoekers:', t('klachten'), '', 'Wat kan beter voor de volgende keer?', t('beter'));
       r.push('', 'Groetjes,', (s0.foh || '').trim());
