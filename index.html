@@ -70,6 +70,30 @@ main.inner { padding-block:26px 48px; display:flex; flex-direction:column; gap:1
 .countdown .cd-zaal { width:100%; font-size:12px; font-weight:700; letter-spacing:.02em; color:#F2D090; }
 .cd-stack { display:flex; flex-direction:column; gap:8px; flex:0 0 auto; max-width:360px; }
 .hero-row .cd-stack { margin-top:21px; }
+/* klein zaalverslag Trixxo Arena (12/12/2026) */
+button.pf-btn { border:0; cursor:pointer; font:inherit; font-weight:700; }
+.zvta { border:0; border-radius:18px; padding:0; width:min(640px, 94vw); max-height:92vh; background:#FFF8EB; color:var(--text); box-shadow:0 20px 60px rgba(22,22,22,.35); }
+.zvta::backdrop { background:rgba(22,22,22,.45); }
+.zvta-form { padding:20px 22px 18px; display:flex; flex-direction:column; gap:12px; }
+.zvta-kop { position:relative; padding-right:36px; }
+.zvta-kop h2 { margin:0; font-family:var(--serif); font-size:22px; color:var(--ink); }
+.zvta-kop p { margin:2px 0 0; font-size:13px; color:var(--muted); }
+.zvta-x { position:absolute; top:0; right:0; border:0; background:transparent; font-size:18px; cursor:pointer; color:var(--muted); }
+.zvta-veld { display:flex; flex-direction:column; gap:4px; }
+.zvta-l { font-size:13px; font-weight:700; color:var(--ink); }
+.zvta input, .zvta textarea { font:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); }
+.zvta textarea { resize:vertical; }
+.zvta-show { border:1px solid var(--border); border-radius:12px; padding:8px 12px 12px; margin:0; display:flex; flex-direction:column; gap:10px; background:#fff9f0; }
+.zvta-show legend { font-weight:700; font-size:13px; color:#267223; padding:0 6px; }
+.zvta-tijden { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.zvta-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.zvta-chip { border:1px solid var(--border); background:#fff; color:var(--text); border-radius:999px; padding:6px 14px; font:inherit; font-size:14px; cursor:pointer; }
+.zvta-chip.on { background:#8CC63F; border-color:#8CC63F; color:#161616; font-weight:700; }
+.zvta-voet { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px; }
+.zvta-voet .pf-btn { margin-top:0; }
+.zvta-q { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; }
+.zvta-q[hidden], .zvta-veld[hidden] { display:none; }
+.zvta-tip { width:100%; font-size:12px; color:var(--muted); }
 .hero-row .cd-stack .countdown { margin-top:0; }
 .sync-pill { display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); background:#fff; border:1px solid var(--border); padding:6px 12px; border-radius:999px; }
 .sync-pill::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--planning); box-shadow:0 0 0 3px color-mix(in srgb, var(--planning) 20%, transparent); }
@@ -919,8 +943,17 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         }
         box.appendChild(el('span', 'cd-time', 'Goed gedaan, team! 👏'));
         box.appendChild(el('span', 'cd-next', 'Show gedaan. Dankjewel voor ' + (last.uur >= '18:00' ? 'vanavond' : 'vandaag') + ' 💚'));
-        /* Trixxo Arena (Camille): geen zaalverslag (Anniek, 12/12/2026) */
-        if (last.zaal === 'TA') { box.hidden = false; return; }
+        /* Trixxo Arena (Camille): herinnering opent het kleine zaalverslag-formulier (Anniek, 12/12/2026) */
+        if (last.zaal === 'TA') {
+          var taSt = zvGet('zaalverslag-' + last.datum + '-TA');
+          if (taSt === 'verstuurd') box.appendChild(el('span', 'cd-zv ok', '✅ Zaalverslag verstuurd, merci!'));
+          else {
+            var tz = el('a', 'cd-zv', '📝 Nog even: zaalverslag ' + kortTitel(last.titel) + ' invullen'); tz.href = '#';
+            tz.addEventListener('click', function (e) { e.preventDefault(); openZvTa(last.datum); });
+            box.appendChild(tz);
+          }
+          box.hidden = false; return;
+        }
         /* herinnering zaalverslag na de show (Anniek, 29/11): klikbaar, opent dezelfde ingevulde mail als de groene knop */
         /* status op deze pc (Anniek, 29/11): klik op de knop → "Verstuurd?" → Ja → bedankje. Enkel in deze browser bewaard. */
         var zvKey = 'zaalverslag-' + last.datum, zvSt = zvGet(zvKey);
@@ -953,7 +986,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       box.appendChild(el('span', 'cd-next', 'om ' + hhmm(cur.t) + (cur.label.indexOf('Deuren') === 0 ? ' · 1 uur voor aanvang' : '') + (nxt ? ' · daarna ' + nxt.naam + ' om ' + hhmm(nxt.t) : '')));
       box.hidden = false;
     }
-    tick(); setInterval(tick, 30000); setTimeout(tick, 2500); /* 2e keer na het laden van de zaalverslag-knop */
+    tick(); setInterval(tick, 30000); setTimeout(tick, 2500); window.addEventListener('zvta-dicht', tick); /* 2e keer na het laden van de zaalverslag-knop */
   }
 
   /* ---------- show van vandaag / volgende ---------- */
@@ -1514,6 +1547,110 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   })();
 
   /* ---------- productiefiche van vandaag: link uit het lijstje "PF-links" (Google Sheet, gepubliceerd als CSV) ---------- */
+  /* ---------- klein zaalverslag voor Trixxo Arena (Camille), los van het scenario (Anniek, 12/12/2026) ----------
+     Eén formulier per dag voor alle Arena-voorstellingen. Bewaard in deze browser tot het verstuurd is;
+     "Mail versturen" opent Gmail met alles ingevuld, de FOH drukt zelf op verzenden. */
+  function openZvTa(datum) {
+    var lijst = (sd.shows || []).filter(function (s) { return s.datum === datum && s.zaal === 'TA'; })
+      .sort(function (a, b) { return a.uur < b.uur ? -1 : 1; });
+    if (!lijst.length) return;
+    var key = 'zvta-' + datum, st = {};
+    try { st = JSON.parse(zvGet(key) || '{}') || {}; } catch (e) { st = {}; }
+    function bewaar() { zvSet(key, JSON.stringify(st)); }
+    var titel = kortTitel(lijst[0].titel), d0 = parse(datum), dag = d0.getDate() + '/' + (d0.getMonth() + 1);
+    var oud = document.getElementById('zvta'); if (oud) oud.remove();
+    var dlg = el('dialog', 'zvta'); dlg.id = 'zvta';
+    var form = el('form', 'zvta-form'); form.method = 'dialog';
+    var kop = el('div', 'zvta-kop');
+    kop.appendChild(el('h2', null, '📝 Zaalverslag ' + titel));
+    kop.appendChild(el('p', null, long(d0) + ' · Trixxo Arena · vul in wat je weet, de rest mag leeg blijven'));
+    var sluit = el('button', 'zvta-x', '✕'); sluit.type = 'button'; sluit.setAttribute('aria-label', 'Sluiten');
+    sluit.addEventListener('click', function () { dlg.close(); });
+    kop.appendChild(sluit); form.appendChild(kop);
+
+    function veld(id, label, type, standaard) {
+      var w = el('label', 'zvta-veld'); w.appendChild(el('span', 'zvta-l', label));
+      var inp = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') inp.type = type; else inp.rows = 2;
+      if (st[id] == null && standaard) st[id] = standaard;   /* vooraf ingevuld telt ook mee in de mail */
+      inp.value = st[id] != null ? st[id] : '';
+      inp.addEventListener('input', function () { st[id] = inp.value; bewaar(); });
+      w.appendChild(inp); return w;
+    }
+    function keuze(id, label, opties, tekstLabel) {
+      var w = el('div', 'zvta-veld'); w.appendChild(el('span', 'zvta-l', label));
+      var rij = el('div', 'zvta-chips'), extra = null;
+      opties.forEach(function (o, i) {
+        var b = el('button', 'zvta-chip' + ((st[id] || '') === o ? ' on' : ''), o); b.type = 'button';
+        b.addEventListener('click', function () {
+          st[id] = o; bewaar();
+          rij.querySelectorAll('.zvta-chip').forEach(function (c) { c.classList.toggle('on', c === b); });
+          if (extra) extra.hidden = i === 0;
+        });
+        rij.appendChild(b);
+      });
+      w.appendChild(rij);
+      if (tekstLabel) {
+        extra = veld(id + '-tekst', tekstLabel, 'area'); extra.hidden = !st[id] || st[id] === opties[0];
+        w.appendChild(extra);
+      }
+      return w;
+    }
+
+    var s0 = lijst[0];
+    form.appendChild(veld('ploeg', 'Ploeg', 'text', [s0.foh && 'FOH ' + s0.foh, s0.kassa && 'kassa ' + s0.kassa].filter(Boolean).join(', ')));
+    lijst.forEach(function (s) {
+      var blok = el('fieldset', 'zvta-show'); blok.appendChild(el('legend', null, 'Voorstelling ' + s.uur));
+      var deur = '', u = s.uur.split(':'); if (u.length === 2) { var h = +u[0] - 1; deur = (h < 10 ? '0' : '') + h + ':' + u[1]; }
+      var tijden = el('div', 'zvta-tijden');
+      tijden.appendChild(veld(s.uur + '-deuren', 'Deuren open', 'time', deur));
+      tijden.appendChild(veld(s.uur + '-start', 'Start', 'time', s.uur));
+      tijden.appendChild(veld(s.uur + '-einde', 'Einde', 'time', ''));
+      blok.appendChild(tijden);
+      blok.appendChild(keuze(s.uur + '-instroom', 'Instroom', ['Vlot', 'Wat drukte', 'Problemen'], 'Wat liep er mis?'));
+      form.appendChild(blok);
+    });
+    form.appendChild(keuze('kassa', 'Kassa & scanning', ['Alles ok', 'Problemen'], 'Wat was er?'));
+    form.appendChild(keuze('ehbo', 'Incidenten / EHBO', ['Geen', 'Ja'], 'Wat, wanneer, wie geholpen?'));
+    form.appendChild(keuze('verloren', 'Verloren voorwerpen', ['Geen', 'Ja'], 'Wat en waar ligt het nu?'));
+    form.appendChild(veld('klachten', 'Klachten of opmerkingen van bezoekers', 'area'));
+    form.appendChild(veld('beter', 'Wat kan beter voor de volgende keer?', 'area'));
+
+    function tekst() {
+      function t(k, z) { var v = (st[k] || '').trim(); return v ? v : (z || '-'); }
+      function k(id) { var v = st[id] || '-'; var x = (st[id + '-tekst'] || '').trim(); return v + (x && v !== 'Geen' && v !== 'Alles ok' && v !== 'Vlot' ? ': ' + x : ''); }
+      var r = ['Hallo Anniek en Kurt,', '', 'Het zaalverslag van ' + titel + ' in Trixxo Arena (' + long(d0) + ').', '', 'Ploeg: ' + t('ploeg')];
+      lijst.forEach(function (s) {
+        r.push('', 'Voorstelling ' + s.uur + ':');
+        r.push('- Deuren open: ' + t(s.uur + '-deuren') + ' · start: ' + t(s.uur + '-start') + ' · einde: ' + t(s.uur + '-einde'));
+        r.push('- Instroom: ' + k(s.uur + '-instroom'));
+      });
+      r.push('', 'Kassa & scanning: ' + k('kassa'), 'Incidenten / EHBO: ' + k('ehbo'), 'Verloren voorwerpen: ' + k('verloren'));
+      r.push('', 'Klachten of opmerkingen van bezoekers:', t('klachten'), '', 'Wat kan beter voor de volgende keer?', t('beter'));
+      r.push('', 'Groetjes,', (s0.foh || '').trim());
+      return r.join('\n');
+    }
+    var voet = el('div', 'zvta-voet');
+    var mail = el('a', 'pf-btn zv-btn', '📨 Mail versturen ↗'); mail.target = '_blank'; mail.rel = 'noopener';
+    mail.addEventListener('click', function () {
+      var aan = (data.zaalverslagAan || []).join(',');
+      mail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(aan) + '&su=' + encodeURIComponent('Zaalverslag ' + titel + ' - ' + dag) + '&body=' + encodeURIComponent(tekst());
+      if (zvGet('zaalverslag-' + datum + '-TA') !== 'verstuurd') zvSet('zaalverslag-' + datum + '-TA', 'geopend');
+      setTimeout(function () { voet.querySelector('.zvta-q').hidden = false; }, 400);
+    });
+    voet.appendChild(mail);
+    var q = el('span', 'zvta-q'); q.hidden = zvGet('zaalverslag-' + datum + '-TA') !== 'geopend';
+    q.appendChild(el('span', null, 'Verstuurd in Gmail?'));
+    var ja = el('button', 'cd-zv-ja', 'Ja ✓'); ja.type = 'button';
+    ja.addEventListener('click', function () { zvSet('zaalverslag-' + datum + '-TA', 'verstuurd'); zvSet(key, ''); dlg.close(); });
+    q.appendChild(ja); voet.appendChild(q);
+    voet.appendChild(el('span', 'zvta-tip', 'Wat je invult blijft bewaard op deze pc tot het verslag verstuurd is.'));
+    form.appendChild(voet);
+    dlg.appendChild(form); document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () { window.dispatchEvent(new Event('zvta-dicht')); });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  window.__openZvTa = openZvTa;
+
   (function pfLinks() {
     /* Productiefiche van vandaag (Anniek, 28/11/2026):
        - staat er in het lijstje PF-links een Drive-link voor vandaag, dan opent de knop die link;
@@ -1550,8 +1687,18 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     function render(links) {
       todayItems.forEach(function (x) {
         /* volgorde: zelf geplakte link in PF-links > directe link uit de Drive-map (middagsync, s.pf) > zoeken in de map */
-        /* Trixxo Arena (Camille): geen PF in de Drive-map en geen zaalverslag, dus geen knoppen (Anniek, 12/12/2026) */
-        if (x.s.zaal === 'TA') return;
+        /* Trixxo Arena (Camille): geen PF in de Drive-map, dus geen PF-knop (Anniek, 12/12/2026).
+           Wel een klein los zaalverslag-formulier, één per dag, onder de laatste Arena-voorstelling. */
+        if (x.s.zaal === 'TA') {
+          var taDag = todayItems.filter(function (y) { return y.s.zaal === 'TA' && y.s.datum === x.s.datum; });
+          if (taDag[taDag.length - 1] !== x) return;
+          var tr = el('div', 'pf-row'), tb = el('button', 'pf-btn zv-btn zvta-open'); tb.type = 'button';
+          tb.appendChild(el('span', null, '📝')); tb.appendChild(el('span', null, 'Zaalverslag ' + kortTitel(x.s.titel)));
+          tb.title = 'Kort zaalverslag voor vandaag invullen en mailen naar Anniek en Kurt';
+          tb.addEventListener('click', function () { openZvTa(x.s.datum); });
+          tr.appendChild(tb); x.main.appendChild(tr);
+          return;
+        }
         var lk = links[x.s.datum] || (/^https:\/\/docs\.google\.com\//.test(x.s.pf || '') ? x.s.pf : '');
         var a = el('a', 'pf-btn'); a.href = lk || driveSearch(x.s); a.target = '_blank'; a.rel = 'noopener';
         a.appendChild(el('span', null, '📄')); a.appendChild(el('span', null, 'Productiefiche ' + x.s.titel)); a.appendChild(el('span', 'ext', '↗'));
