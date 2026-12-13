@@ -1323,7 +1323,10 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
   function vorigeShift(n) { var best = ''; allShows.forEach(function (s) { if ((s.foh === n || s.kassa === n) && diff(s.datum) < 0 && s.datum > best) best = s.datum; }); return best; }
   function hadShiftSinds(n, datum) { return allShows.some(function (s) { return (s.foh === n || s.kassa === n) && s.datum >= datum && diff(s.datum) < 0; }); }
   // iedereen had een kans: elk teamlid had na het bericht een (afgelopen) shift, of het bericht is ouder dan 45 dagen
-  function iedereenKans(it) { return -diff(it.datum) > 45 || shiftTeam.every(function (n) { return hadShiftSinds(n, it.datum); }); }
+  /* 13/12/2026 (Anniek): enkel wie de komende 14 dagen werkt telt mee. Wie lang niet werkt (bv. Caroline tot maart)
+     houdt een bericht niet meer bovenaan; die ziet het later in "Vorige" en via het NIEUW-label. */
+  function werktBinnenkort(n) { return allShows.some(function (s) { return (s.foh === n || s.kassa === n) && diff(s.datum) >= 0 && diff(s.datum) <= 14; }); }
+  function iedereenKans(it) { return -diff(it.datum) > 45 || shiftTeam.filter(werktBinnenkort).every(function (n) { return hadShiftSinds(n, it.datum); }); }
   var gsmScherm = !!(window.matchMedia && matchMedia('(max-width:700px)').matches);
   // NIEUW = verschenen na de vorige shift van wie vandaag werkt (kassa-pc op een showdag) of van jezelf (gsm met naam); anders de eerste 3 dagen
   function isNieuw(it) {
