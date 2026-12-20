@@ -877,11 +877,14 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     return lines[seed % lines.length];
   }
 
-  /* ---------- aftellen: deuren (1u voor aanvang), start, pauze, einde ---------- */
+  /* ---------- aftellen: deuren (TT 1u, Camille/Trixxo Arena 1,5u voor aanvang), start, pauze, einde ---------- */
   function hm(datum, t) { if (!t || !/^\d\d:\d\d$/.test(t)) return null; var d = parse(datum); var p = t.split(':'); d.setHours(+p[0], +p[1], 0, 0); return d; }
+  /* Wintercircus Camille (TA): deuren telkens 1,5 uur op voorhand (Anniek, 20/12/2026) */
+  function deurMin(s) { return s && s.zaal === 'TA' ? 90 : 60; }
+  function deurTekst(s) { return deurMin(s) === 90 ? '1,5 uur' : '1 uur'; }
   function moments(s) {
     var start = hm(s.datum, s.uur); if (!start) return [];
-    var deur = new Date(start.getTime() - 3600000);
+    var deur = new Date(start.getTime() - deurMin(s) * 60000);
     var m = [{ t: deur, label: 'Deuren open over', naam: 'deuren' }, { t: start, label: 'Show start over', naam: 'start' }];
     var u = s.uren || '';
     var pz = u.match(/pauze\s*(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/);
@@ -959,7 +962,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
       box.appendChild(el('span', 'cd-label', cur.label + (list.length > 1 ? ' (' + s.uur + ')' : '')));
       box.appendChild(el('span', 'cd-time', fmt(cur.t - now2)));
       var idx = ms.indexOf(cur), nxt = ms[idx + 1];
-      box.appendChild(el('span', 'cd-next', 'om ' + hhmm(cur.t) + (cur.label.indexOf('Deuren') === 0 ? ' · 1 uur voor aanvang' : '') + (nxt ? ' · daarna ' + nxt.naam + ' om ' + hhmm(nxt.t) : '')));
+      box.appendChild(el('span', 'cd-next', 'om ' + hhmm(cur.t) + (cur.label.indexOf('Deuren') === 0 ? ' · ' + deurTekst(s) + ' voor aanvang' : '') + (nxt ? ' · daarna ' + nxt.naam + ' om ' + hhmm(nxt.t) : '')));
       box.hidden = false;
     }
     tick(); setInterval(tick, 30000); setTimeout(tick, 2500); window.addEventListener('zvta-dicht', tick); /* 2e keer na het laden van de zaalverslag-knop */
@@ -1101,7 +1104,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         var label = { deuren: 'Deuren', start: 'Start', pauze: 'Pauze', einde: 'Einde' }[m.naam] || m.naam;
         var time = hhmm(m.t), end = m.t;
         if (m.naam === 'pauze' && ms[k + 1] && ms[k + 1].naam === 'tweede deel') { time += '–' + hhmm(ms[k + 1].t); end = ms[k + 1].t; }
-        steps.push({ label: label, time: time, t: m.t, end: end, note: m.naam === 'deuren' ? '±1u voor aanvang' : '' });
+        steps.push({ label: label, time: time, t: m.t, end: end, note: m.naam === 'deuren' ? '±' + (deurMin(s) === 90 ? '1,5u' : '1u') + ' voor aanvang' : '' });
       });
       var tl = el('ol', 'timeline'); tl.setAttribute('aria-label', 'Verloop van de avond');
       steps.forEach(function (st) {
@@ -1579,7 +1582,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     form.appendChild(veld('ploeg', 'Ploeg', 'text', [s0.foh && 'FOH ' + s0.foh, s0.kassa && 'kassa ' + s0.kassa].filter(Boolean).join(', ')));
     lijst.forEach(function (s) {
       var blok = el('fieldset', 'zvta-show'); blok.appendChild(el('legend', null, 'Voorstelling ' + s.uur));
-      var deur = '', u = s.uur.split(':'); if (u.length === 2) { var h = +u[0] - 1; deur = (h < 10 ? '0' : '') + h + ':' + u[1]; }
+      var deur = '', u = s.uur.split(':'); if (u.length === 2) { var dm = +u[0] * 60 + +u[1] - deurMin(s); var h = Math.floor(dm / 60), mi = dm % 60; deur = (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi; }
       var tijden = el('div', 'zvta-tijden');
       tijden.appendChild(veld(s.uur + '-deuren', 'Deuren open', 'time', deur));
       tijden.appendChild(veld(s.uur + '-start', 'Start', 'time', s.uur));
