@@ -892,6 +892,8 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     var all = u.match(/\d\d:\d\d/g) || [];
     var eind = all.length ? all[all.length - 1] : null;
     if (eind && eind !== s.uur && eind !== '00:00') m.push({ t: hm(s.datum, eind), label: 'Einde voorzien over', naam: 'einde' });
+    /* Wintercircus Camille (TA) zonder uren: duurt 1,5 uur zonder pauze (Anniek, 20/12/2026) */
+    else if (!u && s.zaal === 'TA') m.push({ t: new Date(start.getTime() + 90 * 60000), label: 'Einde voorzien over', naam: 'einde' });
     return m.filter(function (x) { return x.t; }).sort(function (a, b) { return a.t - b.t; });
   }
   function fmt(ms) {
@@ -1114,7 +1116,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
         tl.appendChild(li); st.li = li;
       });
       if (steps.length) { main.appendChild(tl); timelines.push(steps); }
-      if (!s.uren) main.appendChild(el('div', 'tk-note', s.zaal === 'TA' ? 'Pauze en einde: nog niet gekend.' : 'Pauze en einde: nog niet in de productiefiche.'));
+      if (!s.uren) main.appendChild(el('div', 'tk-note', s.zaal === 'TA' ? 'Geen pauze, de show duurt ±1,5 uur.' : 'Pauze en einde: nog niet in de productiefiche.'));
       tk.appendChild(stub); tk.appendChild(main); showBody.appendChild(tk);
       ticketMains.push({ s: s, main: main });
 
