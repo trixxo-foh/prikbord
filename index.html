@@ -140,6 +140,19 @@ button.pf-btn { border:0; cursor:pointer; font:inherit; font-weight:700; }
 .link:hover { background:#fff; border-color:color-mix(in srgb, var(--planning) 40%, #fff); }
 .link .ext { color:var(--faint); font-size:12px; }
 
+/* teaser bovenaan: er is een nieuwtje (Anniek, 23/12/2026: niet iedereen scrollt naar beneden) */
+.nieuws-teaser { display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:0; cursor:pointer; font:inherit; color:#fff; background:var(--accent); border-radius:16px; padding:12px 18px; box-shadow:var(--shadow); }
+.nieuws-teaser:hover { background:#9e4a23; }
+.nieuws-teaser .nt-ico { font-size:24px; flex:none; animation:nt-wiebel 2.4s ease-in-out infinite; }
+.nieuws-teaser .nt-tekst { display:flex; flex-direction:column; min-width:0; flex:1; }
+.nieuws-teaser .nt-lbl { font-size:12.5px; font-weight:700; letter-spacing:.04em; opacity:.9; }
+.nieuws-teaser .nt-titel { font-size:17px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nieuws-teaser .nt-meer { flex:none; font-weight:700; font-size:14px; background:rgba(255,255,255,.18); border-radius:999px; padding:6px 14px; white-space:nowrap; }
+@keyframes nt-wiebel { 0%,80%,100% { transform:rotate(0); } 85% { transform:rotate(-12deg); } 90% { transform:rotate(10deg); } 95% { transform:rotate(-6deg); } }
+@media (prefers-reduced-motion:reduce) { .nieuws-teaser .nt-ico { animation:none; } }
+.n-row.n-flits { animation:n-flits 2.2s ease-out; }
+@keyframes n-flits { 0%,30% { background:#fbe3cf; } 100% { background:transparent; } }
+
 /* NIEUWS */
 .news-card { background:var(--card); border:2px solid var(--accent); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; }
 .news-head { background:var(--accent); color:#fff; padding:12px 22px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
@@ -509,6 +522,7 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
 
 <main class="inner pad">
   <nav class="links" id="links" aria-label="Snelkoppelingen"></nav>
+  <button type="button" class="nieuws-teaser" id="nieuws-teaser" hidden></button>
   <div class="hero">
     <div>
       <div class="eyebrow" id="eyebrow"></div>
@@ -1397,6 +1411,30 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     r.appendChild(who); r.appendChild(wat); r.appendChild(doe);
     (recent.indexOf(it) >= 0 ? tblNew : tblOld).appendChild(r);
   });
+
+  /* teaser bovenaan (Anniek, 23/12/2026): het team gebruikt vooral snelkoppelingen en spotlight en scrollt niet altijd tot het nieuws.
+     Toont het nieuwste bericht dat NIEUW is (zelfde regel als het ✨ NIEUW-label); klik = naar het bericht, opengeklapt. */
+  (function nieuwsTeaser() {
+    var knop = document.getElementById('nieuws-teaser');
+    var nieuw = news.filter(isNieuw);
+    if (!knop || !nieuw.length) return;
+    var eerste = nieuw[0];
+    knop.appendChild(el('span', 'nt-ico', '📣'));
+    var tx = el('span', 'nt-tekst');
+    tx.appendChild(el('span', 'nt-lbl', nieuw.length > 1 ? nieuw.length + ' nieuwtjes op het prikbord' : 'Er is een nieuwtje!'));
+    tx.appendChild(el('span', 'nt-titel', eerste.titel));
+    knop.appendChild(tx);
+    knop.appendChild(el('span', 'nt-meer', 'Lees meer ↓'));
+    knop.hidden = false;
+    knop.addEventListener('click', function () {
+      var r = document.getElementById(eerste.id);
+      if (!r) return;
+      var dt = r.closest('details'); if (dt) dt.open = true;
+      if (r.classList.contains('n-fold')) { var tg = r.querySelector('.n-toggle'); if (tg) tg.click(); }
+      r.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      r.classList.remove('n-flits'); void r.offsetWidth; r.classList.add('n-flits');
+    });
+  })();
 
   /* ---------- reacties op het nieuws (Anniek, 30/11/2026) ----------
      Emoji's per bericht via een Google Apps Script-web-app (prikbord-reacties.gs). Op het bord enkel aantallen;
