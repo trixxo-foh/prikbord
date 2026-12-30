@@ -362,7 +362,8 @@ details[open] > summary { background:var(--hover); }
   #links { display:grid; grid-auto-flow:column; grid-template-columns:auto; grid-auto-columns:auto; gap:8px; }
   #links .link { justify-content:center; padding:8px 10px; min-width:0; }
   #links .link > span:not(.ext) { white-space:nowrap; }
-  #links .link > span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; }
+  /* lange namen (Infobalie & boxoffice verkoop, 30/12) mogen over 2 regels i.p.v. afgeknipt */
+  #links .link > span:nth-child(2) { white-space:normal; line-height:1.15; text-align:left; }
   #links .link .ext { display:none; }
 }
 .countdown[hidden] { display:none !important; }
@@ -602,9 +603,9 @@ footer .inner { padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; 
     { "naam": "Ans", "dag": "13-07" }
   ],
   "snelkoppelingen": [
-    { "naam": "Boxoffice verkoop", "icoon": "📊", "url": "https://docs.google.com/spreadsheets/d/10dMC47OGQvLXdY1YM44F_HnBjn56E5yl/edit" },
+    { "naam": "Infobalie & boxoffice verkoop", "icoon": "📊", "uitleg": "Noteer hier elke verkoop: tickets (Ticketmaster), cashless opladingen en parkingtickets (Starnet)", "url": "https://docs.google.com/spreadsheets/d/10dMC47OGQvLXdY1YM44F_HnBjn56E5yl/edit" },
     { "naam": "Oplaadkaart dokters", "icoon": "🩺", "url": "https://docs.google.com/spreadsheets/d/1RuDkLJJPri5qZUS5DzGHts6SSj88uQFN/edit" },
-    { "naam": "Aanwezigen & no-shows", "icoon": "📋", "url": "https://workhome778.sharepoint.com/:x:/r/Home/Mcal/_layouts/15/Doc.aspx?sourcedoc=%7BEA93AC05-4B07-439C-93A4-72946FF38572%7D&file=%2726%20-%20TRIXXO%20THEATER-ARENA%20AANWEZIGEN%20&%20NO-SHOWS.xlsx=&fromShare=true&action=default&mobileredirect=true" },
+    { "naam": "Aanwezigen & no‑shows", "icoon": "📋", "url": "https://workhome778.sharepoint.com/:x:/r/Home/Mcal/_layouts/15/Doc.aspx?sourcedoc=%7BEA93AC05-4B07-439C-93A4-72946FF38572%7D&file=%2726%20-%20TRIXXO%20THEATER-ARENA%20AANWEZIGEN%20&%20NO-SHOWS.xlsx=&fromShare=true&action=default&mobileredirect=true" },
     { "naam": "Inloggen TM1", "icoon": "🎫", "url": "https://one.ticketmaster.com/" },
     { "naam": "Planning", "icoon": "🗓️", "url": "https://docs.google.com/spreadsheets/d/1Wd5sq3wsaEhoqOnRWxiip1Kb4Xu5S3bCZ1ickmmuekc/edit?gid=954065026#gid=954065026" },
     { "naam": "Kassafiche (Teams)", "icoon": "💬", "uitleg": "Hier staat ook de volledige kassafiche van vandaag (met de namen)", "url": "https://teams.microsoft.com/l/chat/19%3Auni01_nihrfcnf2wbxydhjsinlq6q3mvxtwkcnt7cgwqloyuwokimkukqq%40thread.v2/conversations?context=%7B%22contextType%22%3A%22chat%22%7D" }  ],
